@@ -171,7 +171,8 @@ export interface PaginaNotificacoes {
 }
 
 export interface LoginPayload {
-    email: string
+    /** E-mail ou username. */
+    login: string
     senha: string
 }
 

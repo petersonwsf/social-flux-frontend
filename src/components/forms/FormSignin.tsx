@@ -5,7 +5,7 @@ import { FormField } from './FormField'
 import type { LoginPayload } from '../../types/api'
 
 const validationSchema = Yup.object({
-    email: Yup.string().required('Preencha o campo de email').email('Endereço de email inválido'),
+    login: Yup.string().trim().required('Preencha o campo de email ou username'),
     senha: Yup.string().required('Preencha o campo de senha').min(8, 'A senha deve conter no mínimo 8 caracteres'),
 })
 
@@ -15,7 +15,7 @@ interface FormSigninProps {
 }
 
 function FormSignin({ onSubmit, toggleForm }: FormSigninProps) {
-    const initialValues: LoginPayload = { email: '', senha: '' }
+    const initialValues: LoginPayload = { login: '', senha: '' }
 
     return (
         <div className="auth-form">
@@ -23,7 +23,7 @@ function FormSignin({ onSubmit, toggleForm }: FormSigninProps) {
             <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={onSubmit}>
                 {({ isSubmitting }) => (
                     <Form noValidate>
-                        <FormField name="email" label="Email" type="email" />
+                        <FormField name="login" label="Email ou username" type="text" />
                         <FormField name="senha" label="Senha" type="password" />
                         <button type="submit" className="btn btn-primary w-100 mt-2" disabled={isSubmitting}>
                             {isSubmitting && <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>}
