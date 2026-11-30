@@ -224,9 +224,36 @@ ion-icon {
     color: var(--sf-primary-hover);
 }
 
-.brand .logo {
-    width: 40px;
-    margin-right: 0.5rem;
+/* Logo da marca (wordmark com o nome): duas versões (LogoMarca), uma para cada tema. */
+.logo-marca {
+    display: block;
+    height: 56px;
+    width: auto;
+}
+
+.logo-marca-escura {
+    display: none;
+}
+
+[data-bs-theme='dark'] .logo-marca-clara {
+    display: none;
+}
+
+[data-bs-theme='dark'] .logo-marca-escura {
+    display: block;
+}
+
+.logo-marca-grande {
+    height: 96px;
+}
+
+.logo-marca-hero {
+    display: block;
+    height: auto;
+    width: min(320px, 70%);
+    padding: 1.25rem 1.75rem;
+    background: #fff;
+    border-radius: 24px;
 }
 
 .container-main {
