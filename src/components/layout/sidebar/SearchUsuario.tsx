@@ -1,12 +1,11 @@
 import { usePesquisaUsuarios } from '../../../hooks/usePesquisaUsuarios'
-import Loading from '../../common/Loading'
 import ResultadosPesquisa from '../../usuarios/ResultadosPesquisa'
 import SidebarBackLink from './SidebarBackLink'
 
 const DEBOUNCE_MS = 1000
 
 function SearchUsuario({ onVoltar }: { onVoltar: () => void }) {
-    const { busca, setBusca, resultados, carregando } = usePesquisaUsuarios(DEBOUNCE_MS)
+    const { busca, setBusca, resultados, carregando, falhou, recarregar } = usePesquisaUsuarios(DEBOUNCE_MS)
 
     return (
         <div>
@@ -27,13 +26,13 @@ function SearchUsuario({ onVoltar }: { onVoltar: () => void }) {
                 </div>
             </div>
             <div className="px-2">
-                {carregando ? (
-                    <div className="d-flex justify-content-center">
-                        <Loading width="48px" />
-                    </div>
-                ) : (
-                    <ResultadosPesquisa busca={busca} resultados={resultados} />
-                )}
+                <ResultadosPesquisa
+                    busca={busca}
+                    resultados={resultados}
+                    carregando={carregando}
+                    falhou={falhou}
+                    onRecarregar={recarregar}
+                />
             </div>
         </div>
     )

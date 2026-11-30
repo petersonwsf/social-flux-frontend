@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import ButtonBack from '../../components/common/ButtonBack'
-import Loading from '../../components/common/Loading'
+import FalhaCarregamento from '../../components/common/FalhaCarregamento'
 import PerfilNaoEncontrado from '../../components/perfil/PerfilNaoEncontrado'
+import SkeletonPerfil from '../../components/perfil/SkeletonPerfil'
+import SkeletonPostagens from '../../components/postagens/SkeletonPostagens'
 import ProtectedContent from '../../components/common/ProtectedContent'
 import TabMenu from '../../components/common/TabMenu'
 import ModalAction from '../../components/modals/ModalAction'
@@ -113,7 +115,7 @@ function PerfilView({ perfil }: { perfil: Usuario }) {
 
 function Perfil() {
     const { username = '' } = useParams()
-    const { perfil, naoEncontrado } = usePerfil(username)
+    const { perfil, naoEncontrado, falhou, recarregar } = usePerfil(username)
 
     if (perfil) return <PerfilView key={perfil.id} perfil={perfil} />
 
@@ -127,12 +129,11 @@ function Perfil() {
     }
 
     return (
-        <>
+        <div className="perfil">
             <ButtonBack />
-            <div className="perfil d-flex justify-content-center align-items-center px-3">
-                <Loading width="120px" />
-            </div>
-        </>
+            <SkeletonPerfil animado={!falhou} />
+            {falhou ? <FalhaCarregamento onRecarregar={recarregar} /> : <SkeletonPostagens />}
+        </div>
     )
 }
 

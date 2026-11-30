@@ -6,7 +6,14 @@ export interface NotificationsContextValue {
     /** Notificações não vistas (limitado a 100: mostre "99+"). Fica 0 enquanto a área de notificações está aberta. */
     naoVistas: number
     temMais: boolean
+    /** Carregando "Carregar mais" (páginas seguintes). */
     carregando: boolean
+    /** A primeira página ainda não chegou: mostrar o esqueleto. */
+    carregandoInicial: boolean
+    /** A primeira página falhou ou passou de 10 s: mostrar "Tentar novamente" (`tentarNovamente`). */
+    falhou: boolean
+    /** Repete a busca da primeira página (e religa o tempo real). */
+    tentarNovamente: () => void
     carregarMais: () => void
     /** Zera o contador do badge imediatamente (ao abrir a lista). */
     zerarContador: () => void

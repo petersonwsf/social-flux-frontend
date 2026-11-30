@@ -1,11 +1,18 @@
 import ListarPostagens from '../../components/postagens/ListarPostagens'
 import NoContent from '../../components/common/NoContent'
+import SkeletonPostagens from '../../components/postagens/SkeletonPostagens'
 import { useFeed } from '../../hooks/usePostagens'
 
 function Home() {
-    const { postagens, setPostagens, carregando, temMais, carregandoMais, carregarMais } = useFeed()
+    const { postagens, setPostagens, carregando, falhou, recarregar, temMais, carregandoMais, carregarMais } = useFeed()
 
-    if (carregando) return null
+    if (carregando || falhou) {
+        return (
+            <div className="home">
+                <SkeletonPostagens quantidade={4} falhou={falhou} onRecarregar={recarregar} />
+            </div>
+        )
+    }
 
     return (
         <div className="home">

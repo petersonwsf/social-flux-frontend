@@ -16,7 +16,8 @@ export type SidebarView = 'menu' | 'busca' | 'solicitacoes' | 'notificacoes'
 function Sidebar({ user }: { user: Usuario }) {
     const { logout } = useAuth()
     const { naoVistas, zerarContador } = useNotificacoes()
-    const { pendentes, total, temMais, carregarMais, aceitar, recusar } = useRelacoesPendentes(user)
+    const { pendentes, total, temMais, carregandoInicial, falhou, recarregar, carregarMais, aceitar, recusar } =
+        useRelacoesPendentes(user)
     const [view, setView] = useState<SidebarView>('menu')
 
     const voltarAoMenu = () => setView('menu')
@@ -51,6 +52,9 @@ function Sidebar({ user }: { user: Usuario }) {
                             onCarregarMais={carregarMais}
                             onAceitar={aceitar}
                             onRecusar={recusar}
+                            carregandoInicial={carregandoInicial}
+                            falhou={falhou}
+                            onRecarregar={recarregar}
                         />
                     )}
                     {view === 'notificacoes' && <NotificationsSidebar onVoltar={voltarAoMenu} />}

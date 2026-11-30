@@ -1,5 +1,6 @@
 import ListarPostagens from '../../components/postagens/ListarPostagens'
 import NoContent from '../../components/common/NoContent'
+import SkeletonPostagens from '../../components/postagens/SkeletonPostagens'
 import { usePostagensUsuario } from '../../hooks/usePostagens'
 import type { FiltroPostagensUsuario } from '../../services/postagemService'
 import type { Usuario } from '../../types/api'
@@ -17,12 +18,12 @@ interface PerfilPostagensProps {
 
 /** Lista paginada das postagens do perfil conforme a aba selecionada (posts, interações ou mídia). */
 function PerfilPostagens({ perfil, filtro }: PerfilPostagensProps) {
-    const { postagens, setPostagens, carregando, temMais, carregandoMais, carregarMais } = usePostagensUsuario(
+    const { postagens, setPostagens, carregando, falhou, recarregar, temMais, carregandoMais, carregarMais } = usePostagensUsuario(
         perfil.id,
         filtro,
     )
 
-    if (carregando) return null
+    if (carregando || falhou) return <SkeletonPostagens falhou={falhou} onRecarregar={recarregar} />
 
     return postagens.length > 0 ? (
         <ListarPostagens

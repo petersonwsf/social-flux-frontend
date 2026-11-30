@@ -3,7 +3,8 @@ import { Navigate } from 'react-router-dom'
 import FormSignin from '../../components/forms/FormSignin'
 import FormSignup from '../../components/forms/FormSignup'
 import { useAuth } from '../../hooks/useAuth'
-import logo from '../../assets/img/logo.png'
+import LogoMarca from '../../components/common/LogoMarca'
+import logoClara from '../../assets/img/logo_social_flux.png'
 
 function Login() {
     const { user, carregando, login, register } = useAuth()
@@ -19,8 +20,7 @@ function Login() {
             <div className="row g-0">
                 <div className="col-12 col-lg-6 login-panel p-4 p-lg-5 d-flex flex-column align-items-center justify-content-center">
                     <div className="d-flex d-lg-none align-items-center mb-4 brand">
-                        <img src={logo} alt="" className="logo" />
-                        Social Flux
+                        <LogoMarca className="logo-marca-grande" />
                     </div>
                     {showLogin ? (
                         <FormSignin onSubmit={login} toggleForm={toggleForm} />
@@ -29,8 +29,7 @@ function Login() {
                     )}
                 </div>
                 <div className="col-lg-6 login-hero d-none d-lg-flex align-items-center justify-content-center flex-column">
-                    <img src={logo} alt="" style={{ width: '150px' }} />
-                    <h1 className="display-1 text-white">Social Flux</h1>
+                    <img src={logoClara} alt="Social Flux" className="logo-marca-hero" />
                 </div>
             </div>
         </section>

@@ -44,7 +44,7 @@ FrontEnd/
 ├── Dockerfile                    build Node 22 (npm ci + vite build, VITE_* como build args) → nginx sem root na porta 8080
 ├── .dockerignore / .gitignore    exclui node_modules, dist, logs, arquivos locais
 ├── nginx.conf                    serve o build: cache longo em /assets, fallback de SPA para index.html
-├── index.html                    HTML de entrada do Vite (favicon /logo.ico, div#root)
+├── index.html                    HTML de entrada do Vite (favicon logo_social_flux.ico, div#root)
 ├── package.json / package-lock.json   dependências e scripts (dev, build, typecheck, lint, preview, start)
 ├── vite.config.ts                plugin React e proxy de /auth, /api, /media e /.well-known para o gateway
 ├── tsconfig.json                 referências para tsconfig.app.json e tsconfig.node.json
@@ -54,7 +54,6 @@ FrontEnd/
 ├── .env.example                  VITE_API_URL (vazio = mesma origem)
 ├── README.md                     desenvolvimento, variáveis, autenticação e Docker
 ├── docs/                         ARCHITECTURE.md (este) e COMPONENTS.md
-├── public/logo.ico               favicon
 ├── dist/                         (não versionado) saída do build
 └── src/
     ├── main.tsx                  ponto de entrada
@@ -86,13 +85,11 @@ FrontEnd/
 
 | Arquivo | Uso |
 | --- | --- |
-| `logo.png` | Logo da marca (`Brand`) |
+| `logo_social_flux.png` / `logo_social_flux_dark.png` | Logo da marca com o nome, versões para tema claro e escuro (`LogoMarca`; o painel do login usa a clara) |
+| `logo_social_flux.ico` | Favicon (versão ícone da logo; referenciado no `index.html`) |
 | `profile_photo_default.png` | Foto padrão quando o usuário não tem avatar (`Avatar`) |
 | `loading.webp` | Animação de carregamento (`Loading`) |
 | `posts.png` | Ilustração de "sem conteúdo" (`NoContent`) |
-| `cadeado.webp` | Ilustração de conteúdo protegido / perfil privado (`ProtectedContent`) |
-| `notfound.png` | Ilustração de não encontrado (página `NotFound`) |
-| `messi.jpg` | Não é usado em nenhum lugar |
 
 ### `src/config/`
 
@@ -118,10 +115,11 @@ Cada contexto tem um arquivo `xxxContext.ts` (tipo + `createContext`) e um `XxxP
 | `useAuth.ts` | `useAuth()` (contexto de auth) e `useCurrentUser()` (usuário garantido em telas protegidas) |
 | `useTheme.ts` / `useToast.ts` / `useNotificacoes.ts` | Acesso aos respectivos contextos (erro se usados fora do provider) |
 | `useConta.ts` | Ações da conta: editar perfil, trocar foto, alterar senha, sair de todos os dispositivos, reenviar verificação, excluir conta |
-| `usePerfil.ts` | Carrega um perfil por username (`naoEncontrado` em 404) |
+| `usePerfil.ts` | Carrega um perfil por username (`naoEncontrado` em 404; `falhou` + `recarregar` em erro ou após 10 s) |
+| `useTempoLimite.ts` | Vira `true` quando um carregamento passa de 10 s sem terminar (usado por `usePerfil`, `usePostagemDetalhe`, `usePostagens`, `useRelacoesPendentes`, `usePesquisaUsuarios` e `NotificationsProvider`) |
 | `usePesquisaUsuarios.ts` | Busca de usuários com debounce |
-| `usePostagens.ts` | Listas paginadas por cursor (`carregarMais`, `temMais`, `carregandoMais`): `useFeed` (minhas postagens e de quem sigo), `usePostagensUsuario` (abas posts/interações/mídia; autor pelo UUID da conta) e `useRespostas` | Recebem postagens criadas no modal via `useAoCriarPostagem`.
-| `usePostagemDetalhe.ts` | Postagem da página de detalhe e a cadeia de pais (`/ancestrais`); `naoEncontrada` em 404; versão das respostas para recarregar |
+| `usePostagens.ts` | Listas paginadas por cursor (`carregarMais`, `temMais`, `carregandoMais`; `falhou` + `recarregar` quando a 1ª página erra ou passa de 10 s): `useFeed` (minhas postagens e de quem sigo), `usePostagensUsuario` (abas posts/interações/mídia; autor pelo UUID da conta) e `useRespostas` | Recebem postagens criadas no modal via `useAoCriarPostagem`.
+| `usePostagemDetalhe.ts` | Postagem da página de detalhe e a cadeia de pais (`/ancestrais`); `naoEncontrada` em 404; `falhou` + `recarregar` em erro ou após 10 s; versão das respostas para recarregar |
 | `usePostagemActions.ts` | `useCriarPostagem` (postagem ou resposta; devolve a postagem criada; se o servidor recusa por automutilação, `conteudo_automutilacao`, mostra o toast de apoio em vez do de erro) e `useExcluirPostagem` |
 | `usePostagemInteracoes.ts` | Junta curtidas, número de respostas (vindo da postagem, +1 local ao comentar) e o envio de comentário de um card |
 | `useCurtidas.ts` | `curtido`/`curtidas` iniciais vindos da postagem; curtir/descurtir (`PUT`/`DELETE …/curtida`) usam o estado devolvido (a notificação ao autor nasce no servidor, pelo evento `post.liked.v1`) |

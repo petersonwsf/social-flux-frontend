@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import ButtonBack from '../../components/common/ButtonBack'
 import TabMenu from '../../components/common/TabMenu'
 import ListNotifications from '../../components/notifications/ListNotifications'
+import SkeletonNotificacoes from '../../components/notifications/SkeletonNotificacoes'
 import ListaRelacoesNaoAceitas from '../../components/relacoes/ListaRelacoesNaoAceitas'
 import { useCurrentUser } from '../../hooks/useAuth'
 import { useNotificacoes } from '../../hooks/useNotificacoes'
@@ -20,6 +21,9 @@ function Notifications() {
         notificacoes,
         temMais: temMaisNotificacoes,
         carregando,
+        carregandoInicial,
+        falhou,
+        tentarNovamente,
         carregarMais: carregarMaisNotificacoes,
         zerarContador,
         marcarComoVistas,
@@ -27,7 +31,16 @@ function Notifications() {
         aceitarSolicitacao,
         recusarSolicitacao,
     } = useNotificacoes()
-    const { pendentes, temMais, carregarMais, aceitar, recusar } = useRelacoesPendentes(user)
+    const {
+        pendentes,
+        temMais,
+        carregandoInicial: carregandoPendentes,
+        falhou: falhouPendentes,
+        recarregar: recarregarPendentes,
+        carregarMais,
+        aceitar,
+        recusar,
+    } = useRelacoesPendentes(user)
     const [aba, setAba] = useState<Aba>('notificacoes')
 
     // Ao abrir a tela o badge zera (e o toast fica desligado, D14); ao sair, as notificações exibidas são marcadas como vistas.
@@ -54,7 +67,12 @@ function Notifications() {
                     temMais={temMaisNotificacoes}
                     carregando={carregando}
                     onCarregarMais={carregarMaisNotificacoes}
+                    carregandoInicial={carregandoInicial}
+                    falhou={falhou}
+                    onRecarregar={tentarNovamente}
                 />
+            ) : carregandoPendentes || falhouPendentes ? (
+                <SkeletonNotificacoes comAcoes falhou={falhouPendentes} onRecarregar={recarregarPendentes} />
             ) : (
                 <ListaRelacoesNaoAceitas
                     solicitacoes={pendentes}
