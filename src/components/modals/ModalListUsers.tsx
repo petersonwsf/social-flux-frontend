@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import Avatar from '../common/Avatar'
 import Loading from '../common/Loading'
@@ -21,6 +22,14 @@ interface ModalListUsersProps {
     onBuscaChange?: (busca: string) => void
     /** Busca em andamento (debounce ou requisição): mostra o loading pequeno no lugar da lista. */
     buscando?: boolean
+}
+
+/**
+ * Fecha o modal ao abrir um perfil. Não dá para usar `data-bs-dismiss` no link: o Bootstrap chama `preventDefault()`
+ * em âncoras com esse atributo e o `Link` do react-router deixaria de navegar. Por isso o clique aciona o botão de fechar.
+ */
+function fecharModal(event: MouseEvent<HTMLAnchorElement>): void {
+    event.currentTarget.closest('.modal')?.querySelector<HTMLElement>('[data-bs-dismiss="modal"]')?.click()
 }
 
 /** Modal (altura total da tela) com a lista de usuários: avatar, username e nome, busca opcional e paginação. */
@@ -72,7 +81,7 @@ function ModalListUsers({
                             <Link
                                 to={`/perfil/${user.username}`}
                                 className="d-flex align-items-center nav-link p-0 min-w-0"
-                                data-bs-dismiss="modal"
+                                onClick={fecharModal}
                             >
                                 <Avatar user={user} size="40px" className="me-2" alt="" />
                                 <span className="d-flex flex-column min-w-0 lh-sm">
