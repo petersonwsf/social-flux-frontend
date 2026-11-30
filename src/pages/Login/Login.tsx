@@ -4,7 +4,7 @@ import FormSignin from '../../components/forms/FormSignin'
 import FormSignup from '../../components/forms/FormSignup'
 import { useAuth } from '../../hooks/useAuth'
 import LogoMarca from '../../components/common/LogoMarca'
-import logoClara from '../../assets/img/logo_social_flux.png'
+import logoBranca from '../../assets/img/logo_social_flux_dark.png'
 
 function Login() {
     const { user, carregando, login, register } = useAuth()
@@ -29,7 +29,7 @@ function Login() {
                     )}
                 </div>
                 <div className="col-lg-6 login-hero d-none d-lg-flex align-items-center justify-content-center flex-column">
-                    <img src={logoClara} alt="Social Flux" className="logo-marca-hero" />
+                    <img src={logoBranca} alt="Social Flux" className="logo-marca-hero" />
                 </div>
             </div>
         </section>
