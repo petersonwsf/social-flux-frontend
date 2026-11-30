@@ -85,7 +85,7 @@ FrontEnd/
 
 | Arquivo | Uso |
 | --- | --- |
-| `logo_social_flux.png` / `logo_social_flux_dark.png` | Logo da marca com o nome, versões para tema claro e escuro (`LogoMarca`; o painel do login usa a clara) |
+| `logo_social_flux.png` / `logo_social_flux_dark.png` | Logo da marca com o nome, versões para tema claro e escuro (`LogoMarca`; o painel azul do login usa a branca) |
 | `logo_social_flux.ico` | Favicon (versão ícone da logo; referenciado no `index.html`) |
 | `profile_photo_default.png` | Foto padrão quando o usuário não tem avatar (`Avatar`) |
 | `loading.webp` | Animação de carregamento (`Loading`) |
