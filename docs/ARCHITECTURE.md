@@ -91,7 +91,7 @@ FrontEnd/
 | `loading.webp` | Animação de carregamento (`Loading`) |
 | `posts.png` | Ilustração de "sem conteúdo" (`NoContent`) |
 | `cadeado.webp` | Ilustração de conteúdo protegido / perfil privado (`ProtectedContent`) |
-| `notfound.png` | Ilustração de não encontrado (`NotFoundMessage`, página `NotFound`) |
+| `notfound.png` | Ilustração de não encontrado (página `NotFound`) |
 | `messi.jpg` | Não é usado em nenhum lugar |
 
 ### `src/config/`

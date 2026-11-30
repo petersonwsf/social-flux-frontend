@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import ButtonBack from '../../components/common/ButtonBack'
 import Loading from '../../components/common/Loading'
-import NotFoundMessage from '../../components/common/NotFoundMessage'
+import PerfilNaoEncontrado from '../../components/perfil/PerfilNaoEncontrado'
 import ProtectedContent from '../../components/common/ProtectedContent'
 import TabMenu from '../../components/common/TabMenu'
 import ModalAction from '../../components/modals/ModalAction'
@@ -117,11 +117,20 @@ function Perfil() {
 
     if (perfil) return <PerfilView key={perfil.id} perfil={perfil} />
 
+    if (naoEncontrado) {
+        return (
+            <div className="perfil">
+                <ButtonBack />
+                <PerfilNaoEncontrado />
+            </div>
+        )
+    }
+
     return (
         <>
             <ButtonBack />
             <div className="perfil d-flex justify-content-center align-items-center px-3">
-                {naoEncontrado ? <NotFoundMessage msg="Usuário não encontrado" /> : <Loading width="120px" />}
+                <Loading width="120px" />
             </div>
         </>
     )
