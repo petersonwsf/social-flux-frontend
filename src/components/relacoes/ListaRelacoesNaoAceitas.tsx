@@ -20,7 +20,7 @@ function ListaRelacoesNaoAceitas({
     if (solicitacoes.length === 0) {
         return (
             <div className="text-center px-3">
-                <p className="lead">Não há solicitações de amizade</p>
+                <p className="lead fs-6">Não há solicitações de amizade</p>
             </div>
         )
     }

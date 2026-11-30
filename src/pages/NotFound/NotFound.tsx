@@ -1,5 +1,4 @@
 import ButtonBack from '../../components/common/ButtonBack'
-import notFound from '../../assets/img/notfound.png'
 
 function NotFound() {
     return (
@@ -8,8 +7,10 @@ function NotFound() {
                 <ButtonBack />
             </div>
             <div className="d-flex justify-content-center align-items-center flex-column" style={{ height: '80vh' }}>
-                <img src={notFound} alt="" className="notfoundimage" />
-                <h1 className="display-6">Página não encontrada</h1>
+                <span className="aviso-card__icon aviso-card__icon--grande" aria-hidden="true">
+                    <ion-icon name="help-circle-outline"></ion-icon>
+                </span>
+                <h1 className="display-6 mt-3">Página não encontrada</h1>
             </div>
         </section>
     )
