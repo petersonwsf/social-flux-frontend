@@ -17,7 +17,7 @@ Legenda da coluna **Usado em**: onde o componente é usado hoje (ajuda a medir o
 | `ButtonBack` | `src/components/common/ButtonBack.tsx` | Botão de ícone "voltar" (`navigate(-1)`) | — | quase todas as páginas autenticadas |
 | `Loading` | `src/components/common/Loading.tsx` | Animação de carregamento | `width?` (CSS, padrão `300px`) | `Perfil` |
 | `NoContent` | `src/components/common/NoContent.tsx` | Ícone (cor do tema) + mensagem, centralizados, para listas vazias | `msg` | `Home`, `PerfilPostagens` |
-| `NotFoundMessage` | `src/components/common/NotFoundMessage.tsx` | Ilustração + mensagem de item não encontrado | `msg` | `Perfil`, `PostPage` |
+| `NotFoundMessage` | `src/components/common/NotFoundMessage.tsx` | Cartão discreto com ícone (cor do tema) + mensagem de publicação não encontrada, fonte reduzida | `msg` | `PostPage` |
 | `ProtectedContent` | `src/components/common/ProtectedContent.tsx` | Aviso de conteúdo protegido (perfil privado não seguido) | — | `Perfil` |
 | `TabMenu` | `src/components/common/TabMenu.tsx` | Menu de abas genérico e tipado pelo id da aba | `tabs` (`{ id, label }[]`), `active`, `onChange(id)` | `Perfil`, `Notifications` |
 | `ToastApoio` | `src/components/common/ToastApoio.tsx` | Toast de apoio emocional mostrado quando uma postagem é recusada por automutilação (`conteudo_automutilacao`): mensagem do servidor, "Ligar para o 188" (`tel:`) e link para cvv.org.br; fica 30 s na tela (os toasts comuns, 6 s) | `mensagem`, `onFechar()` | `ToastProvider` (via `useToast().apoio`) |
@@ -91,6 +91,7 @@ Cada formulário define o próprio esquema Yup e recebe `onSubmit` assíncrono; 
 | Componente | Caminho | Para que serve | Props principais | Usado em |
 | --- | --- | --- | --- | --- |
 | `InfoPerfil` | `src/components/perfil/InfoPerfil.tsx` | Cabeçalho do perfil: avatar (clicável, abre `ModalFotoPerfil`), nome, bio, contadores, ações e seguidores em comum. Exporta os ids de modal `MODAL_SEGUIDORES`, `MODAL_SEGUIDOS`, `MODAL_DEIXAR_DE_SEGUIR` | `perfil`, `user`, `numeroSeguidores`, `numeroSeguidos`, `carregandoContagens?`, `estado`, `onSeguir`, `onCancelarSolicitacao` | `Perfil` |
+| `PerfilNaoEncontrado` | `src/components/perfil/PerfilNaoEncontrado.tsx` | Perfil padrão para username inexistente: foto padrão e nome/username "perfil não encontrado" (sem contadores, ações ou abas) | — | `Perfil` |
 | `ActionsProfile` | `src/components/perfil/ActionsProfile.tsx` | Botão conforme o estado da relação: editar perfil (próprio), seguir (`NENHUM`), solicitado (`SOLICITADO`, cancela) ou seguindo (`SEGUINDO`, abre confirmação) | `ehProprioPerfil`, `estado`, `onSeguir`, `onCancelarSolicitacao`, `modalDeixarDeSeguirId` | `InfoPerfil` |
 | `NumeroRelacoes` | `src/components/perfil/NumeroRelacoes.tsx` | Contador clicável (seguidores/seguindo) que abre um modal; com `carregando`, mostra um placeholder pulsante no lugar do número | `label`, `numero`, `modalId`, `carregando?` | `InfoPerfil` |
 
