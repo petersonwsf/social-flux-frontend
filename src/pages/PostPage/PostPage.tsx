@@ -4,6 +4,7 @@ import ButtonBack from '../../components/common/ButtonBack'
 import NotFoundMessage from '../../components/common/NotFoundMessage'
 import ListarPostagens from '../../components/postagens/ListarPostagens'
 import PostSecondary from '../../components/postagens/PostSecondary'
+import SkeletonPostagens from '../../components/postagens/SkeletonPostagens'
 import Postagem from '../../components/postagens/Postagem'
 import { useExcluirPostagem } from '../../hooks/usePostagemActions'
 import { usePostagemDetalhe } from '../../hooks/usePostagemDetalhe'
@@ -13,7 +14,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function PostPageView({ id }: { id: string }) {
     const navigate = useNavigate()
-    const { postagem, ancestrais, setAncestrais, naoEncontrada, versaoRespostas, recarregarRespostas } =
+    const { postagem, ancestrais, setAncestrais, naoEncontrada, falhou, recarregar, versaoRespostas, recarregarRespostas } =
         usePostagemDetalhe(id)
     const respostas = useRespostas(id, versaoRespostas)
 
@@ -34,7 +35,13 @@ function PostPageView({ id }: { id: string }) {
             {postagem && (
                 <Postagem postagem={postagem} onExcluir={(postId) => void excluir(postId)} onResposta={recarregarRespostas} />
             )}
+            {!postagem && !naoEncontrada && (
+                <SkeletonPostagens quantidade={1} falhou={falhou} onRecarregar={recarregar} />
+            )}
             {naoEncontrada && <NotFoundMessage msg="Publicação não encontrada" />}
+            {postagem && (respostas.carregando || respostas.falhou) && respostas.postagens.length === 0 && (
+                <SkeletonPostagens quantidade={2} falhou={respostas.falhou} onRecarregar={respostas.recarregar} />
+            )}
             {postagem && respostas.postagens.length > 0 && (
                 <ListarPostagens
                     postagens={respostas.postagens}

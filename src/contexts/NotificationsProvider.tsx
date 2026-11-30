@@ -6,6 +6,7 @@ import type { EventoTempoReal } from '../lib/notificacoesStream'
 import * as notificationService from '../services/notificationService'
 import * as relacaoService from '../services/relacaoService'
 import { useCurrentUser } from '../hooks/useAuth'
+import { useTempoLimite } from '../hooks/useTempoLimite'
 import { useToast } from '../hooks/useToast'
 import type { Notificacao } from '../types/api'
 
@@ -23,6 +24,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     const [naoVistas, setNaoVistas] = useState(0)
     const [proximoCursor, setProximoCursor] = useState<string | null>(null)
     const [carregando, setCarregando] = useState(false)
+    const [carregandoInicial, setCarregandoInicial] = useState(true)
+    const [erroInicial, setErroInicial] = useState(false)
+    const [tentativa, setTentativa] = useState(0)
+    const expirou = useTempoLimite(carregandoInicial, tentativa)
     const areasAbertas = useRef(0)
     const notificacoesRef = useRef<Notificacao[]>([])
 
@@ -78,9 +83,16 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         let ignore = false
         let tempoReal: { parar: () => void } | null = null
+        setCarregandoInicial(true)
+        setErroInicial(false)
 
         void recarregar(() => ignore).then((itens) => {
-            if (ignore || itens === null) return
+            if (ignore) return
+            setCarregandoInicial(false)
+            if (itens === null) {
+                setErroInicial(true)
+                return
+            }
             tempoReal = iniciarTempoReal(aoEvento, maiorSeq(itens))
         })
 
@@ -88,7 +100,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
             ignore = true
             tempoReal?.parar()
         }
-    }, [user.id, recarregar, aoEvento])
+    }, [user.id, recarregar, aoEvento, tentativa])
+
+    const tentarNovamente = useCallback(() => setTentativa((atual) => atual + 1), [])
 
     const carregarMais = useCallback(() => {
         if (!proximoCursor || carregando) return
@@ -160,6 +174,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
             naoVistas,
             temMais: proximoCursor !== null,
             carregando,
+            carregandoInicial,
+            falhou: erroInicial || expirou,
+            tentarNovamente,
             carregarMais,
             zerarContador,
             marcarComoVistas,
@@ -172,6 +189,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
             naoVistas,
             proximoCursor,
             carregando,
+            carregandoInicial,
+            erroInicial,
+            expirou,
+            tentarNovamente,
             carregarMais,
             zerarContador,
             marcarComoVistas,

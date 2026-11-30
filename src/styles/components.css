@@ -264,6 +264,58 @@
     max-height: none;
 }
 
+/* Esqueletos de carregamento: pílulas arredondadas e mais transparentes que o padrão do Bootstrap (opacidade .5 → .2). */
+.placeholder {
+    border-radius: 999px;
+    opacity: 0.3;
+}
+
+.placeholder-glow .placeholder {
+    animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+    50% {
+        opacity: 0.12;
+    }
+}
+
+.skeleton-avatar {
+    height: 50px;
+}
+
+.skeleton-avatar-perfil {
+    display: block;
+    width: 100%;
+    max-width: 160px;
+    aspect-ratio: 1 / 1;
+}
+
+@media (max-width: 575.98px) {
+    .skeleton-avatar {
+        height: 40px;
+    }
+}
+
+.skeleton-avatar-busca {
+    height: 40px;
+}
+
+.skeleton-icone-notificacao {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.skeleton-avatar-notificacao {
+    width: 26px;
+    height: 26px;
+}
+
+.skeleton-botao-notificacao {
+    width: 1.9rem;
+    height: 1.9rem;
+}
+
 .numero-relacoes-placeholder {
     display: inline-block;
     width: 1.75rem;
@@ -410,8 +462,9 @@
     overflow-y: auto;
 }
 
-/* Estado "não encontrado" (NotFoundMessage): cartão discreto, ícone em círculo na cor do tema. */
-.not-found-message {
+/* Cartão de aviso (NotFoundMessage, ProtectedContent): ícone em círculo na cor do tema, texto discreto. */
+.not-found-message,
+.aviso-card {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -425,7 +478,8 @@
     border-radius: var(--sf-radius);
 }
 
-.not-found-message__icon {
+.not-found-message__icon,
+.aviso-card__icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -437,16 +491,28 @@
     border-radius: 50%;
 }
 
-.not-found-message__text {
+.aviso-card__icon--grande {
+    width: 5rem;
+    height: 5rem;
+    font-size: 2.5rem;
+}
+
+.not-found-message__text,
+.aviso-card__titulo {
     margin: 0;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--sf-muted);
 }
 
-.notfoundimage {
-    width: min(50%, 220px);
-    margin-bottom: 1.5rem;
+.aviso-card__titulo {
+    color: var(--bs-body-color);
+}
+
+.aviso-card__texto {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--sf-muted);
 }
 
 /* Legenda alinhada à foto: recuo = largura do ícone (1.25rem) + margem (1rem). */

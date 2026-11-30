@@ -17,7 +17,7 @@ function NumeroRelacoes({ label, numero, modalId, carregando = false }: NumeroRe
         >
             {carregando ? (
                 <span className="d-block placeholder-glow" aria-busy="true" aria-label="Carregando">
-                    <span className="placeholder rounded numero-relacoes-placeholder"></span>
+                    <span className="placeholder numero-relacoes-placeholder"></span>
                 </span>
             ) : (
                 <span className="d-block numero-relacoes-valor fw-semibold mb-0">{numero}</span>

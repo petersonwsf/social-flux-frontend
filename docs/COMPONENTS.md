@@ -15,10 +15,11 @@ Legenda da coluna **Usado em**: onde o componente é usado hoje (ajuda a medir o
 | --- | --- | --- | --- | --- |
 | `Avatar` | `src/components/common/Avatar.tsx` | Foto de perfil circular com fallback para a imagem padrão; monta a URL com `getAvatarUrl` | `user?` (`foto_perfil`, `username`), `size?` (px ou CSS) + qualquer atributo de `<img>` | sidebar, cards de usuário/postagem, perfil, editar perfil |
 | `ButtonBack` | `src/components/common/ButtonBack.tsx` | Botão de ícone "voltar" (`navigate(-1)`) | — | quase todas as páginas autenticadas |
-| `Loading` | `src/components/common/Loading.tsx` | Animação de carregamento | `width?` (CSS, padrão `300px`) | `Perfil` |
+| `Loading` | `src/components/common/Loading.tsx` | Animação de carregamento | `width?` (CSS, padrão `300px`) | `SearchUsuario`, `ModalListUsers` |
 | `NoContent` | `src/components/common/NoContent.tsx` | Ícone (cor do tema) + mensagem, centralizados, para listas vazias | `msg` | `Home`, `PerfilPostagens` |
+| `FalhaCarregamento` | `src/components/common/FalhaCarregamento.tsx` | Aviso de carregamento que falhou ou passou de 10 s, com o botão "Tentar novamente" | `onRecarregar`, `msg?` | `SkeletonPostagens`, `Perfil` |
 | `NotFoundMessage` | `src/components/common/NotFoundMessage.tsx` | Cartão discreto com ícone (cor do tema) + mensagem de publicação não encontrada, fonte reduzida | `msg` | `PostPage` |
-| `ProtectedContent` | `src/components/common/ProtectedContent.tsx` | Aviso de conteúdo protegido (perfil privado não seguido) | — | `Perfil` |
+| `ProtectedContent` | `src/components/common/ProtectedContent.tsx` | Aviso de conta privada: ícone de cadeado (cor do tema) + orientação para seguir o perfil | — | `Perfil` |
 | `TabMenu` | `src/components/common/TabMenu.tsx` | Menu de abas genérico e tipado pelo id da aba | `tabs` (`{ id, label }[]`), `active`, `onChange(id)` | `Perfil`, `Notifications` |
 | `ToastApoio` | `src/components/common/ToastApoio.tsx` | Toast de apoio emocional mostrado quando uma postagem é recusada por automutilação (`conteudo_automutilacao`): mensagem do servidor, "Ligar para o 188" (`tel:`) e link para cvv.org.br; fica 30 s na tela (os toasts comuns, 6 s) | `mensagem`, `onFechar()` | `ToastProvider` (via `useToast().apoio`) |
 | `Deslizante` | `src/components/common/Deslizante.tsx` | Mostra/oculta o conteúdo com deslize vertical (abre e fecha animado; só desmonta ao fim do fechamento) | `aberto`, `children`, `className?` | `Postagem`, `PostSecondary` (formulário de comentário) |
@@ -63,7 +64,8 @@ Cada formulário define o próprio esquema Yup e recebe `onSubmit` assíncrono; 
 | Componente | Caminho | Para que serve | Props principais | Usado em |
 | --- | --- | --- | --- | --- |
 | `ProtectedLayout` | `src/components/layout/ProtectedLayout.tsx` | Rota-pai das telas autenticadas: redireciona sem sessão, monta `NotificationsProvider`, sidebar (desktop), cabeçalho e rodapé (mobile) e o `<Outlet />` | — | `App.tsx` |
-| `Brand` | `src/components/layout/Brand.tsx` | Logo + nome "Social Flux" com link para `/` | `className?` | sidebar, cabeçalho mobile |
+| `Brand` | `src/components/layout/Brand.tsx` | Logo da marca (`LogoMarca`) com link para `/` | `className?` | sidebar, cabeçalho mobile |
+| `LogoMarca` | `src/components/common/LogoMarca.tsx` | Logo com o nome que troca de versão conforme o tema (azul-marinho no claro, branca no escuro) | `className?` | `Brand`, `AuthShell`, `Login` |
 | `FooterBar` | `src/components/layout/FooterBar.tsx` | Navegação do mobile: barra fixa no rodapé (início, busca, notificações com badge de não vistas + solicitações, perfil com foto, configurações) e botão redondo "Postar" no canto inferior direito (abre `ModalPostar`) | `user` | `ProtectedLayout` |
 | `Sidebar` | `src/components/layout/sidebar/Sidebar.tsx` | Sidebar fixa (só desktop) que troca entre as visões menu, busca, solicitações e notificações; botão "Sair" (vermelho, contorno; abre a confirmação) no rodapé | `user` | `ProtectedLayout` |
 | `SidebarMenu` | `src/components/layout/sidebar/SidebarMenu.tsx` | Links da sidebar: Página inicial, Buscar usuário, Notificações, Solicitações, Meu perfil (com a foto no lugar do ícone) e Configurações, mais o botão Postar (abre `ModalPostar`); badges de solicitações (total real, também em tooltip: "N solicitações pendentes") e de não vistas | `user`, `solicitacoesPendentes`, `naoVistas`, `onAbrirSolicitacoes`, `onAbrirBusca`, `onAbrirNotificacoes` | `Sidebar` |
@@ -79,6 +81,7 @@ Cada formulário define o próprio esquema Yup e recebe `onSubmit` assíncrono; 
 | `Postagem` | `src/components/postagens/Postagem.tsx` | Card completo de uma postagem (página de detalhe): autor, texto, imagem/GIF, data, contadores, curtir, comentar, excluir (só o autor) | `postagem`, `onExcluir(id)`, `onResposta?()` | `PostPage` |
 | `PostSecondary` | `src/components/postagens/PostSecondary.tsx` | Card compacto para listas e para a cadeia de pais; contadores e "curti" vêm da própria postagem | `postagem`, `onExcluir(id)` | `ListarPostagens`, `PostPage` |
 | `ListarPostagens` | `src/components/postagens/ListarPostagens.tsx` | Lista de `PostSecondary` que remove da lista a postagem excluída e mostra "Carregar mais" quando há outra página | `postagens`, `setPostagens`, `temMais?`, `carregandoMais?`, `onCarregarMais?()` | `Home`, `PerfilPostagens`, `PostPage` |
+| `SkeletonPostagens` | `src/components/postagens/SkeletonPostagens.tsx` | Lista de esqueletos pulsantes de postagem (layout de `PostSecondary`); com `falhou`, para o pulse e mostra `FalhaCarregamento` | `quantidade?`, `falhou?`, `onRecarregar?` | `Home`, `PerfilPostagens`, `Perfil`, `PostPage` |
 | `GaleriaImagens` | `src/components/postagens/GaleriaImagens.tsx` | Anexos da postagem em grade (1 a 5 imagens; 1 aparece inteira, 2 ou mais ficam cortadas nos quadros); clicar abre o `CarrosselImagens` | `imagens` (`ImagemPostagem[]`), `className?` | `Postagem`, `PostSecondary` |
 | `CarrosselImagens` | `src/components/postagens/CarrosselImagens.tsx` | Carrossel em tela cheia com as imagens completas (setas, teclado, Esc, clique no fundo) | `imagens`, `indice`, `onMudar(i)`, `onFechar()` | `GaleriaImagens` |
 | `EmRespostaA` | `src/components/postagens/EmRespostaA.tsx` | "Em resposta a @fulano" (ou "a uma publicação" quando o pai não é visível) | `pai` (`PaiPostagem`), `comLink?` | `Postagem`, `PostSecondary` |
@@ -92,6 +95,7 @@ Cada formulário define o próprio esquema Yup e recebe `onSubmit` assíncrono; 
 | --- | --- | --- | --- | --- |
 | `InfoPerfil` | `src/components/perfil/InfoPerfil.tsx` | Cabeçalho do perfil: avatar (clicável, abre `ModalFotoPerfil`), nome, bio, contadores, ações e seguidores em comum. Exporta os ids de modal `MODAL_SEGUIDORES`, `MODAL_SEGUIDOS`, `MODAL_DEIXAR_DE_SEGUIR` | `perfil`, `user`, `numeroSeguidores`, `numeroSeguidos`, `carregandoContagens?`, `estado`, `onSeguir`, `onCancelarSolicitacao` | `Perfil` |
 | `PerfilNaoEncontrado` | `src/components/perfil/PerfilNaoEncontrado.tsx` | Perfil padrão para username inexistente: foto padrão e nome/username "perfil não encontrado" (sem contadores, ações ou abas) | — | `Perfil` |
+| `SkeletonPerfil` | `src/components/perfil/SkeletonPerfil.tsx` | Esqueleto pulsante (pílulas arredondadas e translúcidas) do cabeçalho do perfil (foto, nome e contadores), no mesmo layout de `InfoPerfil` | `animado?` | `Perfil` |
 | `ActionsProfile` | `src/components/perfil/ActionsProfile.tsx` | Botão conforme o estado da relação: editar perfil (próprio), seguir (`NENHUM`), solicitado (`SOLICITADO`, cancela) ou seguindo (`SEGUINDO`, abre confirmação) | `ehProprioPerfil`, `estado`, `onSeguir`, `onCancelarSolicitacao`, `modalDeixarDeSeguirId` | `InfoPerfil` |
 | `NumeroRelacoes` | `src/components/perfil/NumeroRelacoes.tsx` | Contador clicável (seguidores/seguindo) que abre um modal; com `carregando`, mostra um placeholder pulsante no lugar do número | `label`, `numero`, `modalId`, `carregando?` | `InfoPerfil` |
 
@@ -108,12 +112,14 @@ Cada formulário define o próprio esquema Yup e recebe `onSubmit` assíncrono; 
 | Componente | Caminho | Para que serve | Props principais | Usado em |
 | --- | --- | --- | --- | --- |
 | `CardUsuarioSearch` | `src/components/usuarios/CardUsuarioSearch.tsx` | Item de resultado de busca: avatar, username, nome e nº de usuários em comum, com link para o perfil | `userSearched` | `ResultadosPesquisa` |
-| `ResultadosPesquisa` | `src/components/usuarios/ResultadosPesquisa.tsx` | Lista de resultados da busca (ou "nenhum resultado") | `busca`, `resultados` | `SearchUser`, `SearchUsuario` |
+| `ResultadosPesquisa` | `src/components/usuarios/ResultadosPesquisa.tsx` | Lista de resultados da busca (ou "nenhum resultado"); esqueleto enquanto digita/aguarda e "Tentar novamente" se falhar ou passar de 10 s | `busca`, `resultados`, `carregando?`, `falhou?`, `onRecarregar?` | `SearchUser`, `SearchUsuario` |
+| `SkeletonUsuarios` | `src/components/usuarios/SkeletonUsuarios.tsx` | Esqueletos pulsantes de resultado de pesquisa (foto, username e nome); com `falhou`, para o pulse e mostra `FalhaCarregamento` | `quantidade?`, `falhou?`, `onRecarregar?` | `ResultadosPesquisa` |
 
 ## `notifications/`
 
 | Componente | Caminho | Para que serve | Props principais | Usado em |
 | --- | --- | --- | --- | --- |
 | `Notification` | `src/components/notifications/Notification.tsx` | Uma notificação (grupo): ícone por tipo, até 2 avatares, frase agrupada, trecho da resposta, tempo relativo (no fim da legenda) e link para a postagem/perfil; em `FOLLOW_REQUEST`, botões de ícone (check/close) para aceitar/recusar | `notificacao`, `onAceitar?`, `onRecusar?` | `ListNotifications` |
-| `ListNotifications` | `src/components/notifications/ListNotifications.tsx` | Lista de notificações (mensagem de vazio e "Carregar mais") | `notifications`, `onAceitar?`, `onRecusar?`, `temMais?`, `carregando?`, `onCarregarMais?` | `Notifications`, `NotificationsSidebar` |
+| `ListNotifications` | `src/components/notifications/ListNotifications.tsx` | Lista de notificações (mensagem de vazio e "Carregar mais"; esqueleto enquanto a 1ª página carrega) | `notifications`, `onAceitar?`, `onRecusar?`, `temMais?`, `carregando?`, `onCarregarMais?`, `carregandoInicial?`, `falhou?`, `onRecarregar?` | `Notifications`, `NotificationsSidebar` |
+| `SkeletonNotificacoes` | `src/components/notifications/SkeletonNotificacoes.tsx` | Esqueletos pulsantes de notificação (ícone, avatares e texto); `comAcoes` adiciona os botões das solicitações; com `falhou`, para o pulse e mostra `FalhaCarregamento` | `quantidade?`, `comAcoes?`, `falhou?`, `onRecarregar?` | `ListNotifications`, `Notifications` |
 | `ToastNotificacao` | `src/components/notifications/ToastNotificacao.tsx` | Toast de notificação em tempo real: foto de quem agiu (até 2), selo com o ícone do tipo, frase agrupada, trecho da resposta, tempo e barra de progresso; clicar leva ao destino; sem botões de aceitar/recusar | `notificacao`, `duracaoMs`, `onFechar()` | `ToastProvider` |

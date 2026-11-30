@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import * as postagemService from '../services/postagemService'
 import { getErrorMessage } from '../lib/errors'
 import { useAoCriarPostagem } from '../lib/eventosPostagem'
+import { useTempoLimite } from './useTempoLimite'
 import { useToast } from './useToast'
 import type { PaginaPostagens, Postagem } from '../types/api'
 
@@ -10,6 +11,10 @@ export interface PostagensPaginadas {
     setPostagens: Dispatch<SetStateAction<Postagem[]>>
     /** Primeira página ainda carregando. */
     carregando: boolean
+    /** A primeira página falhou ou passou do tempo limite: mostrar "Tentar novamente" (`recarregar`). */
+    falhou: boolean
+    /** Repete a busca da primeira página. */
+    recarregar: () => void
     /** Uma página seguinte está sendo buscada. */
     carregandoMais: boolean
     temMais: boolean
@@ -31,6 +36,9 @@ function usePostagensPaginadas(
     const [proximoCursor, setProximoCursor] = useState<string | null>(null)
     const [carregando, setCarregando] = useState(true)
     const [carregandoMais, setCarregandoMais] = useState(false)
+    const [erro, setErro] = useState(false)
+    const [tentativa, setTentativa] = useState(0)
+    const expirou = useTempoLimite(carregando, tentativa)
     const geracao = useRef(0)
     const aceitaNovaRef = useRef(aceitaNova)
     aceitaNovaRef.current = aceitaNova
@@ -40,6 +48,7 @@ function usePostagensPaginadas(
     useEffect(() => {
         const atual = ++geracao.current
         setCarregando(true)
+        setErro(false)
         setPostagens([])
         setProximoCursor(null)
 
@@ -50,13 +59,17 @@ function usePostagensPaginadas(
                 setProximoCursor(pagina.proximoCursor)
             })
             .catch((error: unknown) => {
-                if (atual === geracao.current) toast.error(getErrorMessage(error))
+                if (atual !== geracao.current) return
+                setErro(true)
+                toast.error(getErrorMessage(error))
             })
             .finally(() => {
                 if (atual === geracao.current) setCarregando(false)
             })
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [toast, ...deps])
+    }, [toast, tentativa, ...deps])
+
+    const recarregar = useCallback(() => setTentativa((atual) => atual + 1), [])
 
     const carregarMais = useCallback(() => {
         if (!proximoCursor || carregandoMais) return
@@ -86,7 +99,16 @@ function usePostagensPaginadas(
         }, []),
     )
 
-    return { postagens, setPostagens, carregando, carregandoMais, temMais: proximoCursor !== null, carregarMais }
+    return {
+        postagens,
+        setPostagens,
+        carregando,
+        falhou: erro || expirou,
+        recarregar,
+        carregandoMais,
+        temMais: proximoCursor !== null,
+        carregarMais,
+    }
 }
 
 /** Postagens das pessoas seguidas pelo usuário logado. */

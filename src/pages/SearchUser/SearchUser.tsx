@@ -3,7 +3,7 @@ import ResultadosPesquisa from '../../components/usuarios/ResultadosPesquisa'
 import { usePesquisaUsuarios } from '../../hooks/usePesquisaUsuarios'
 
 function SearchUser() {
-    const { busca, setBusca, resultados } = usePesquisaUsuarios()
+    const { busca, setBusca, resultados, carregando, falhou, recarregar } = usePesquisaUsuarios()
 
     return (
         <div className="search-user">
@@ -20,7 +20,13 @@ function SearchUser() {
             </div>
             <hr />
             <div className="mx-2 text-break">
-                <ResultadosPesquisa busca={busca} resultados={resultados} />
+                <ResultadosPesquisa
+                    busca={busca}
+                    resultados={resultados}
+                    carregando={carregando}
+                    falhou={falhou}
+                    onRecarregar={recarregar}
+                />
             </div>
         </div>
     )
