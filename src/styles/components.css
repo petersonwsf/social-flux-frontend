@@ -749,7 +749,8 @@
 
 /* Estado vazio (NoContent) */
 .no-content {
-    min-height: 50vh;
+    min-height: 20vh;
+    margin-top: 0.5rem !important;
 }
 
 .no-content .no-content-icon {
@@ -759,6 +760,28 @@
 .no-content .no-content-icon ion-icon {
     font-size: 5rem;
     margin: 0;
+}
+
+/* Mobile: estado vazio compacto (sem altura mínima, ícone e texto menores) e o perfil sem altura mínima, para a tela não rolar à toa. */
+@media (max-width: 991.98px) {
+    .perfil {
+        min-height: 0;
+    }
+
+    .no-content {
+        min-height: 0;
+        margin-top: 1rem !important;
+        margin-bottom: 1rem !important;
+    }
+
+    .no-content .no-content-icon ion-icon {
+        font-size: 3.25rem;
+    }
+
+    .no-content p {
+        margin-top: 0.5rem !important;
+        font-size: 0.95rem;
+    }
 }
 
 /* Modal "Postar" */

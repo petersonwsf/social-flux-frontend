@@ -16,7 +16,7 @@ Legenda da coluna **Usado em**: onde o componente é usado hoje (ajuda a medir o
 | `Avatar` | `src/components/common/Avatar.tsx` | Foto de perfil circular com fallback para a imagem padrão; monta a URL com `getAvatarUrl` | `user?` (`foto_perfil`, `username`), `size?` (px ou CSS) + qualquer atributo de `<img>` | sidebar, cards de usuário/postagem, perfil, editar perfil |
 | `ButtonBack` | `src/components/common/ButtonBack.tsx` | Botão de ícone "voltar" (`navigate(-1)`) | — | quase todas as páginas autenticadas |
 | `Loading` | `src/components/common/Loading.tsx` | Animação de carregamento | `width?` (CSS, padrão `300px`) | `SearchUsuario`, `ModalListUsers` |
-| `NoContent` | `src/components/common/NoContent.tsx` | Ícone (cor do tema) + mensagem, centralizados, para listas vazias | `msg` | `Home`, `PerfilPostagens` |
+| `NoContent` | `src/components/common/NoContent.tsx` | Ícone (cor do tema) + mensagem, centralizados, para listas vazias (compacto no mobile, sem altura mínima) | `msg` | `Home`, `PerfilPostagens` |
 | `FalhaCarregamento` | `src/components/common/FalhaCarregamento.tsx` | Aviso de carregamento que falhou ou passou de 10 s, com o botão "Tentar novamente" | `onRecarregar`, `msg?` | `SkeletonPostagens`, `Perfil` |
 | `NotFoundMessage` | `src/components/common/NotFoundMessage.tsx` | Cartão discreto com ícone (cor do tema) + mensagem de publicação não encontrada, fonte reduzida | `msg` | `PostPage` |
 | `ProtectedContent` | `src/components/common/ProtectedContent.tsx` | Aviso de conta privada: ícone de cadeado (cor do tema) + orientação para seguir o perfil | — | `Perfil` |
