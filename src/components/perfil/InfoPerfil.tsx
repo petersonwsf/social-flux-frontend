@@ -2,6 +2,7 @@ import Avatar from '../common/Avatar'
 import ModalFotoPerfil from '../modals/ModalFotoPerfil'
 import RelacoesEmComum from '../relacoes/RelacoesEmComum'
 import ActionsProfile from './ActionsProfile'
+import MenuPerfil from './MenuPerfil'
 import NumeroRelacoes from './NumeroRelacoes'
 import type { EstadoRelacao, Usuario } from '../../types/api'
 
@@ -36,7 +37,13 @@ function InfoPerfil({
     const ehProprioPerfil = perfil.id === user.id
 
     return (
-        <div className="row g-0 px-2 px-lg-5 py-3">
+        <div className="row g-0 px-2 px-lg-5 py-3 position-relative">
+            {/* Menu "⋯" no canto superior direito. `w-auto`: o `.row > *` do Bootstrap daria largura de 100% ao contêiner e o menu iria para a esquerda. */}
+            {!ehProprioPerfil && (
+                <div className="position-absolute top-0 end-0 w-auto pt-1 pe-1 pe-lg-4">
+                    <MenuPerfil username={perfil.username} modalBloquearId={MODAL_BLOQUEAR} />
+                </div>
+            )}
             <div className="col-3 d-flex justify-content-center align-items-start">
                 <button
                     type="button"
@@ -55,7 +62,8 @@ function InfoPerfil({
                         <p className="perfil-username text-truncate mb-0">{perfil.username}</p>
                         <p className="perfil-nome text-secondary text-truncate">{perfil.nome}</p>
                     </div>
-                    <div className="d-flex flex-shrink-0">
+                    {/* Nos perfis de outras pessoas, deixa espaço para o menu "⋯" do canto superior direito. */}
+                    <div className={`d-flex flex-shrink-0${ehProprioPerfil ? '' : ' me-4'}`}>
                         <NumeroRelacoes
                             numero={numeroSeguidores}
                             label="Seguidores"
@@ -77,11 +85,9 @@ function InfoPerfil({
                 <ActionsProfile
                     ehProprioPerfil={ehProprioPerfil}
                     estado={estado}
-                    username={perfil.username}
                     onSeguir={onSeguir}
                     onCancelarSolicitacao={onCancelarSolicitacao}
                     modalDeixarDeSeguirId={MODAL_DEIXAR_DE_SEGUIR}
-                    modalBloquearId={MODAL_BLOQUEAR}
                 />
             </div>
         </div>
