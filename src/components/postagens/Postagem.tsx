@@ -1,5 +1,5 @@
 import { useCurrentUser } from '../../hooks/useAuth'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { formatDate } from '../../lib/dates'
 import { ehDoUsuario } from '../../lib/autoria'
 import { usePostagemInteracoes } from '../../hooks/usePostagemInteracoes'
@@ -22,6 +22,7 @@ interface PostagemProps {
 /** Card completo de uma postagem (página de detalhe). A cadeia de pais é mostrada pela página, acima do card. */
 function Postagem({ postagem, onExcluir, onResposta }: PostagemProps) {
     const user = useCurrentUser()
+    const navigate = useNavigate()
     const { curtidas, respostas, comentando, alternarComentario, comentar } = usePostagemInteracoes(postagem, onResposta)
     const autor = postagem.autor
 
@@ -40,7 +41,13 @@ function Postagem({ postagem, onExcluir, onResposta }: PostagemProps) {
                             <span className="nome-limitado">{autor.nome}</span>
                             <span className="mx-2 text-truncate username-muted">@{autor.username}</span>
                         </Link>
-                        {ehDoUsuario(autor, user) && <DropdownActions id={postagem.id} onExcluir={() => onExcluir(postagem.id)} />}
+                        <DropdownActions
+                            id={postagem.id}
+                            autor={autor}
+                            ehAutor={ehDoUsuario(autor, user)}
+                            onExcluir={() => onExcluir(postagem.id)}
+                            aoBloquear={() => navigate('/')}
+                        />
                     </div>
                     {postagem.pai && <EmRespostaA pai={postagem.pai} comLink />}
                     {postagem.legenda && <p className="legenda text-break">{postagem.legenda}</p>}

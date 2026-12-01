@@ -2,16 +2,33 @@ import ButtonBack from '../../components/common/ButtonBack'
 import ModalAction from '../../components/modals/ModalAction'
 import ModalAlterarSenha from '../../components/modals/ModalAlterarSenha'
 import ModalExcluirUsuario from '../../components/modals/ModalExcluirUsuario'
+import ModalListUsers from '../../components/modals/ModalListUsers'
 import FormPrivacidade from '../../components/forms/FormPrivacidade'
 import { useAuth, useCurrentUser } from '../../hooks/useAuth'
+import { useBloqueio } from '../../hooks/useBloqueio'
 import { useConta } from '../../hooks/useConta'
+import { useListaRelacoes } from '../../hooks/useListaRelacoes'
+import { useModalAberto } from '../../hooks/useModalAberto'
 import { useTheme } from '../../hooks/useTheme'
+import * as relacaoService from '../../services/relacaoService'
+import type { UsuarioResumo } from '../../types/api'
+
+const MODAL_BLOQUEADOS = 'modalBloqueados'
 
 function Settings() {
     const { darkMode, toggleTheme } = useTheme()
     const user = useCurrentUser()
     const { logout, emailVerified } = useAuth()
     const { sairDeTodosOsDispositivos, reenviarVerificacao } = useConta()
+    const { desbloquear } = useBloqueio()
+    // A lista só é buscada quando o modal é aberto pela primeira vez; a lista de bloqueados não tem busca.
+    const bloqueados = useListaRelacoes(useModalAberto(MODAL_BLOQUEADOS), (_busca, cursor) =>
+        relacaoService.listarBloqueados(cursor),
+    )
+
+    const aoDesbloquear = async (usuario: UsuarioResumo) => {
+        if (await desbloquear(usuario)) bloqueados.remover(usuario.id)
+    }
 
     return (
         <section className="settings">
@@ -34,7 +51,18 @@ function Settings() {
                         </label>
                     </div>
                 </div>
-<div className="settings-group">                    <p className="subtitle">Privacidade</p>                    <FormPrivacidade user={user} />                </div>
+<div className="settings-group">
+                    <p className="subtitle">Privacidade</p>
+                    <FormPrivacidade user={user} />
+                    <button
+                        type="button"
+                        className="btn btn-link d-flex align-items-center text-decoration-none ps-0"
+                        data-bs-toggle="modal"
+                        data-bs-target={`#${MODAL_BLOQUEADOS}`}
+                    >
+                        <ion-icon name="ban-outline"></ion-icon> Usuários bloqueados
+                    </button>
+                </div>
                 <div className="settings-group">
                     <p className="subtitle">Segurança</p>
                     {!emailVerified && (
@@ -103,6 +131,19 @@ function Settings() {
                 action={() => void sairDeTodosOsDispositivos()}
                 titleAction="Sair de todos"
                 danger
+            />
+            <ModalListUsers
+                id={MODAL_BLOQUEADOS}
+                title="Usuários bloqueados"
+                msgDefault="Você não bloqueou ninguém"
+                users={bloqueados.usuarios}
+                erro={bloqueados.erro}
+                temMais={bloqueados.temMais}
+                carregando={bloqueados.carregando}
+                onCarregarMais={bloqueados.carregarMais}
+                onRemover={(usuario) => void aoDesbloquear(usuario)}
+                rotuloRemover="Desbloquear"
+                semLink
             />
             <ModalAlterarSenha id="modalAlterarSenha" />
             <ModalExcluirUsuario id="modalExcluirConta" />

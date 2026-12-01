@@ -124,6 +124,7 @@ Cada contexto tem um arquivo `xxxContext.ts` (tipo + `createContext`) e um `XxxP
 | `usePostagemInteracoes.ts` | Junta curtidas, número de respostas (vindo da postagem, +1 local ao comentar) e o envio de comentário de um card |
 | `useCurtidas.ts` | `curtido`/`curtidas` iniciais vindos da postagem; curtir/descurtir (`PUT`/`DELETE …/curtida`) usam o estado devolvido (a notificação ao autor nasce no servidor, pelo evento `post.liked.v1`) |
 | `useRelacao.ts` | Relação entre o logado e o dono do perfil: `estado` (`NENHUM`/`SOLICITADO`/`SEGUINDO`), contadores (com `carregandoContagens` até a primeira resposta) e as ações seguir, deixar de seguir/cancelar e remover seguidor |
+| `useBloqueio.ts` | `bloquear` e `desbloquear` um usuário (devolvem se deu certo, com toast de sucesso ou de erro, ex.: limite de bloqueios); ao bloquear avisa as listas de postagens abertas por `emitirUsuarioBloqueado` |
 | `useListaRelacoes.ts` | Lista paginada por cursor (seguidores/seguidos) com busca no servidor: a 1ª página só é buscada quando `ativo` vira `true`; `busca`/`setBusca` recomeçam a lista após 1 s sem digitar (`buscando` vale até a resposta); `carregarMais`, `remover` e `erro` (ex.: conta privada) |
 | `useModalAberto.ts` | Diz se um modal do Bootstrap já foi aberto (evento `show.bs.modal`), para carregar o conteúdo só sob demanda |
 | `useRelacoesEmComum.ts` | Seguidores em comum entre o logado e outro usuário (`itens` + `total`; `limite` opcional) |
@@ -142,7 +143,8 @@ Cada contexto tem um arquivo `xxxContext.ts` (tipo + `createContext`) e um `XxxP
 | `dates.ts` | `calcTempPost` (tempo relativo curto) e `formatDate`, a partir de datas ISO-8601 (UTC) |
 | `imageUrl.ts` | `getAvatarUrl` (chave `av_…` → `/media/avatars/…`, pública) e `getPostImageUrl` (`imagem.url` da postagem → `/media/posts/…`, autenticada pelo cookie) |
 | `midia.ts` | Regras de anexo conferidas no cliente só por conveniência: tipos aceitos (PNG, JPEG, WebP, GIF), até 5 imagens (GIF só sozinho), 5 MB/8 MB, texto ≤ 1.000, "texto ou imagem" |
-| `emoji.ts` | `inserirEmojiNoCampo`: insere o emoji na posição do cursor de um textarea e devolve o foco || `eventosPostagem.ts` | Aviso entre telas de postagem criada: `emitirPostagemCriada` e o hook `useAoCriarPostagem` (o feed e o perfil abertos mostram a nova postagem) |
+| `emoji.ts` | `inserirEmojiNoCampo`: insere o emoji na posição do cursor de um textarea e devolve o foco || `eventosBloqueio.ts` | Aviso entre telas de usuário bloqueado: `emitirUsuarioBloqueado` e o hook `useAoBloquearUsuario` (as listas de postagens abertas tiram o conteúdo da pessoa) |
+| `eventosPostagem.ts` | Aviso entre telas de postagem criada: `emitirPostagemCriada` e o hook `useAoCriarPostagem` (o feed e o perfil abertos mostram a nova postagem) |
 | `eventosPostagem.ts` | Aviso entre telas de postagem criada: `emitirPostagemCriada` e o hook `useAoCriarPostagem` (o feed e o perfil abertos mostram a nova postagem) |
 | `autoria.ts` | `ehDoUsuario(autor, user)`: compara o `id` (UUID da conta, o único id de usuário) |
 | `icons.ts` | Registra `<ion-icon>` e embute só os ícones usados (adicione aqui cada ícone novo) |
@@ -157,14 +159,14 @@ Cada contexto tem um arquivo `xxxContext.ts` (tipo + `createContext`) e um `XxxP
 | `ResetPassword/ResetPassword.tsx` | Define a nova senha com o `token` da URL |
 | `VerifyEmail/VerifyEmail.tsx` | Confirma o e-mail com o `token` da URL (chamada única mesmo no StrictMode) |
 | `Home/Home.tsx` | Feed paginado das pessoas seguidas ("Carregar mais") |
-| `Perfil/Perfil.tsx` | Perfil: informações, seguir, seguidores/seguidos (modais paginados, carregados ao abrir; o dono pode remover seguidores), abas de postagens; conteúdo protegido em conta privada não seguida |
+| `Perfil/Perfil.tsx` | Perfil: informações, seguir, seguidores/seguidos (modais paginados, carregados ao abrir; o dono pode remover seguidores), bloquear pelo menu "⋯" (depois volta ao início, pois o perfil deixa de existir para quem bloqueou), abas de postagens; conteúdo protegido em conta privada não seguida |
 | `Perfil/PerfilPostagens.tsx` | Lista paginada das postagens do perfil conforme a aba (posts, interações, mídia) |
 | `EditarPerfil/EditarPerfil.tsx` | Edição de dados do perfil; a foto (com selo de câmera) abre o modal de troca |
 | `CriarPostagem/CriarPostagem.tsx` | Nova postagem (texto e/ou imagem ou GIF) |
 | `PostPage/PostPage.tsx` | Postagem completa (`/postagem/:id`, id UUID), cadeia de pais (`/ancestrais`) acima e respostas paginadas |
 | `SearchUser/SearchUser.tsx` | Busca de usuários (no desktop a busca fica na sidebar) |
 | `Notifications/Notifications.tsx` | Abas de notificações (agrupadas, com Aceitar/Recusar nas solicitações) e solicitações; zera o badge e liga o modo "área aberta" (sem toast) ao abrir, e marca como vistas ao sair |
-| `Settings/Settings.tsx` | Tema, alterar senha, sair, sair de todos os dispositivos, reenviar verificação e excluir conta |
+| `Settings/Settings.tsx` | Tema, privacidade (conta privada e lista de usuários bloqueados, com "Desbloquear"), alterar senha, sair, sair de todos os dispositivos, reenviar verificação e excluir conta |
 | `NotFound/NotFound.tsx` | Página 404 |
 
 ### `src/services/`
@@ -176,7 +178,7 @@ Uma função por chamada, sempre pela instância `api`. Os nomes de rota estão 
 | `authService.ts` | authentication_service (`/auth/*`): login, register, me, logout, logoutAll, verifyEmail, resendVerification, forgotPassword, resetPassword, changePassword, deleteAccount (a renovação fica em `lib/session.ts`) |
 | `usuarioService.ts` | profile_service: meu perfil, perfil por username, pesquisa, editar perfil, trocar foto |
 | `postagemService.ts` | post_service (`/api/postagens`): criar (multipart `legenda`/`imagem`/`pai`), remover, buscar, respostas, ancestrais, feed e postagens do usuário por filtro (paginados por cursor), curtir e descurtir. Só informa o ALVO; quem age vem do token |
-| `relacaoService.ts` | social_graph_service (`/api/relacoes`): estado, contagens, seguir, deixar de seguir/cancelar, remover seguidor, seguidores/seguidos paginados, em comum, solicitações recebidas, aceitar e recusar. Só informa o ALVO; quem age vem do token |
+| `relacaoService.ts` | social_graph_service (`/api/relacoes`): estado, contagens, seguir, deixar de seguir/cancelar, remover seguidor, seguidores/seguidos paginados, em comum, solicitações recebidas, aceitar e recusar, bloquear, desbloquear e listar bloqueados. Só informa o ALVO; quem age vem do token |
 | `notificationService.ts` | notification_service (`/api/notificacoes`): `listar` (cursor), `contarNaoVistas` (com `semRenovar` para a sonda do tempo real) e `marcarComoVistas(ate)`. O frontend **não cria** notificações: elas nascem dos eventos no servidor |
 
 ### `src/styles/`

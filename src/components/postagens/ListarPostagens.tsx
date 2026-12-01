@@ -1,5 +1,6 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react'
 import { useExcluirPostagem } from '../../hooks/usePostagemActions'
+import { useAoBloquearUsuario } from '../../lib/eventosBloqueio'
 import PostSecondary from './PostSecondary'
 import type { Postagem } from '../../types/api'
 
@@ -12,13 +13,23 @@ interface ListarPostagensProps {
     onCarregarMais?: () => void
 }
 
-/** Lista de `PostSecondary` paginada: remove da lista a postagem excluída e busca a página seguinte sob demanda. */
+/**
+ * Lista de `PostSecondary` paginada: remove da lista a postagem excluída e as de quem acabou de ser bloqueado, e busca a
+ * página seguinte sob demanda.
+ */
 function ListarPostagens({ postagens, setPostagens, temMais = false, carregandoMais = false, onCarregarMais }: ListarPostagensProps) {
     const removerDaLista = useCallback(
         (id: string) => setPostagens((lista) => lista.filter((postagem) => postagem.id !== id)),
         [setPostagens],
     )
     const excluir = useExcluirPostagem(removerDaLista)
+    // Bloqueou alguém (pelo menu de uma postagem): o conteúdo dessa pessoa sai da lista na hora.
+    useAoBloquearUsuario(
+        useCallback(
+            (idUsuario: string) => setPostagens((lista) => lista.filter((postagem) => postagem.autor.id !== idUsuario)),
+            [setPostagens],
+        ),
+    )
 
     return (
         <div>

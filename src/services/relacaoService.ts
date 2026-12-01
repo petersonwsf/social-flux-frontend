@@ -61,6 +61,25 @@ export async function buscarEmComum(idUsuario: string, limite?: number): Promise
     return data
 }
 
+/**
+ * Bloqueia o usuário. O efeito é nos dois sentidos (nenhum dos dois vê o perfil, as postagens nem as notificações do outro) e os
+ * vínculos de seguir entre eles são desfeitos. Repetir não faz mal (idempotente).
+ */
+export async function bloquear(idUsuario: string): Promise<void> {
+    await api.put(`/api/relacoes/bloqueios/${idUsuario}`)
+}
+
+/** Desbloqueia. Os vínculos desfeitos pelo bloqueio NÃO voltam. */
+export async function desbloquear(idUsuario: string): Promise<void> {
+    await api.delete(`/api/relacoes/bloqueios/${idUsuario}`)
+}
+
+/** Quem o usuário logado bloqueou (mais recentes primeiro): a única tela em que um bloqueado ainda aparece. */
+export async function listarBloqueados(cursor?: string): Promise<PaginaRelacoes> {
+    const { data } = await api.get<PaginaRelacoes>('/api/relacoes/bloqueios', { params: { cursor } })
+    return data
+}
+
 /** Solicitações de seguir RECEBIDAS pelo usuário logado, com o total de pendentes. */
 export async function listarSolicitacoes(cursor?: string): Promise<PaginaSolicitacoes> {
     const { data } = await api.get<PaginaSolicitacoes>('/api/relacoes/solicitacoes', { params: { cursor } })

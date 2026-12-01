@@ -53,7 +53,12 @@ function PostSecondary({ postagem, onExcluir }: PostSecondaryProps) {
                                 <span className="text-secondary me-2" aria-hidden="true">·</span>
                                 <span className="text-secondary">{calcTempPost(postagem.criado_em)}</span>
                             </div>
-                            {ehDoUsuario(autor, user) && <DropdownActions id={postagem.id} onExcluir={() => onExcluir(postagem.id)} />}
+                            <DropdownActions
+                                id={postagem.id}
+                                autor={autor}
+                                ehAutor={ehDoUsuario(autor, user)}
+                                onExcluir={() => onExcluir(postagem.id)}
+                            />
                         </div>
                         {postagem.pai && <EmRespostaA pai={postagem.pai} comLink />}
                         <Link className="text-decoration-none text-body mt-1" to={`/postagem/${postagem.id}`}>
