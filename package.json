@@ -12,6 +12,9 @@
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",
+    "@tanstack/query-sync-storage-persister": "^5.62.7",
+    "@tanstack/react-query": "^5.62.7",
+    "@tanstack/react-query-persist-client": "^5.62.7",
     "axios": "^1.7.7",
     "bootstrap": "^5.3.3",
     "concurrently": "^9.0.0",

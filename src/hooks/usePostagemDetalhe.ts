@@ -1,69 +1,72 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import * as postagemService from '../services/postagemService'
 import { getErrorMessage, getErrorStatus } from '../lib/errors'
+import { useCurrentUser } from './useAuth'
 import { useTempoLimite } from './useTempoLimite'
 import { useToast } from './useToast'
 import type { Postagem } from '../types/api'
 
 /**
  * Postagem da página de detalhe e a sua cadeia de pais (`GET /{id}/ancestrais`, da mais antiga à mais próxima, só as
- * visíveis). 404 (inexistente ou sem permissão) vira `naoEncontrada`, sem toast. `falhou` indica erro ou demora acima do
- * limite: a tela oferece `recarregar`.
+ * visíveis), ambas em cache: ao voltar à página, aparecem na hora e são atualizadas em segundo plano. 404 (inexistente
+ * ou sem permissão) vira `naoEncontrada`, sem toast. `falhou` indica erro (sem nada em cache) ou demora acima do limite:
+ * a tela oferece `recarregar`.
  */
 export function usePostagemDetalhe(id: string) {
     const toast = useToast()
-    const [postagem, setPostagem] = useState<Postagem | null>(null)
-    const [ancestrais, setAncestrais] = useState<Postagem[]>([])
-    const [naoEncontrada, setNaoEncontrada] = useState(false)
-    const [versaoRespostas, setVersaoRespostas] = useState(0)
-    const [erro, setErro] = useState(false)
+    const queryClient = useQueryClient()
+    const { id: idUsuario } = useCurrentUser()
     const [tentativa, setTentativa] = useState(0)
-    const carregando = postagem === null && !naoEncontrada && !erro
-    const expirou = useTempoLimite(carregando, tentativa)
+
+    const detalhe = useQuery({
+        queryKey: ['postagem', idUsuario, id],
+        queryFn: () => postagemService.buscar(id),
+        meta: { persistir: true },
+    })
+    const cadeia = useQuery({
+        queryKey: ['ancestrais', idUsuario, id],
+        queryFn: () => postagemService.buscarAncestrais(id),
+        enabled: Boolean(detalhe.data?.pai),
+        meta: { persistir: true },
+    })
+
+    const naoEncontrada = detalhe.isError && getErrorStatus(detalhe.error) === 404
+    const erro = detalhe.isError && !naoEncontrada && detalhe.data === undefined
+    const expirou = useTempoLimite(detalhe.isPending, tentativa)
 
     useEffect(() => {
-        let ignore = false
-        setPostagem(null)
-        setAncestrais([])
-        setNaoEncontrada(false)
-        setErro(false)
+        if (erro) toast.error(getErrorMessage(detalhe.error))
+    }, [erro, detalhe.error, toast])
 
-        postagemService
-            .buscar(id)
-            .then(async (resultado) => {
-                if (ignore) return
-                setPostagem(resultado)
-                if (!resultado.pai) return
-                const cadeia = await postagemService.buscarAncestrais(id)
-                if (!ignore) setAncestrais(cadeia)
-            })
-            .catch((error: unknown) => {
-                if (ignore) return
-                if (getErrorStatus(error) === 404) {
-                    setNaoEncontrada(true)
-                } else {
-                    setErro(true)
-                    toast.error(getErrorMessage(error))
-                }
-            })
+    const setAncestrais = useCallback<Dispatch<SetStateAction<Postagem[]>>>(
+        (valor) => {
+            queryClient.setQueryData<Postagem[]>(['ancestrais', idUsuario, id], (lista) =>
+                typeof valor === 'function' ? valor(lista ?? []) : valor,
+            )
+        },
+        [queryClient, idUsuario, id],
+    )
 
-        return () => {
-            ignore = true
-        }
-    }, [id, toast, tentativa])
+    /** Depois de comentar: busca de novo as respostas desta postagem. */
+    const recarregarRespostas = useCallback(() => {
+        void queryClient.invalidateQueries({ queryKey: ['postagens', idUsuario, 'respostas', id] })
+    }, [queryClient, idUsuario, id])
 
-    const recarregarRespostas = useCallback(() => setVersaoRespostas((atual) => atual + 1), [])
-    const recarregar = useCallback(() => setTentativa((atual) => atual + 1), [])
+    const { refetch } = detalhe
+    const recarregar = useCallback(() => {
+        setTentativa((atual) => atual + 1)
+        void refetch()
+    }, [refetch])
 
     return {
-        postagem,
-        ancestrais,
+        postagem: naoEncontrada ? null : (detalhe.data ?? null),
+        ancestrais: naoEncontrada ? [] : (cadeia.data ?? []),
         setAncestrais,
         naoEncontrada,
-        carregando,
+        carregando: detalhe.isPending,
         falhou: erro || expirou,
         recarregar,
-        versaoRespostas,
         recarregarRespostas,
     }
 }

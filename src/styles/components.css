@@ -1174,3 +1174,25 @@
     background: var(--sf-primary);
     border-color: var(--sf-primary);
 }
+
+/* ---------- "Ver novas publicações" (feed) ---------- */
+.novas-publicacoes {
+    position: sticky;
+    top: 4rem;                  /* abaixo do cabeçalho fixo do mobile */
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    height: 0;                  /* não empurra o feed: o botão flutua sobre ele */
+    overflow: visible;
+}
+
+.novas-publicacoes .btn {
+    height: fit-content;
+    align-self: flex-start;
+}
+
+@media (min-width: 992px) {
+    .novas-publicacoes {
+        top: 1rem;
+    }
+}

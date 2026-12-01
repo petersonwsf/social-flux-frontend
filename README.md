@@ -39,6 +39,13 @@ Feita pelo `authentication_service` (ver `../authentication_service/README.md`):
 - Telas: login/cadastro, esqueci a senha, redefinir senha, confirmar e-mail; em Configurações: alterar senha,
   sair de todos os dispositivos, reenviar confirmação e excluir conta.
 
+## Cache no cliente
+
+Feed, postagens de perfil, respostas, detalhe da postagem e perfis usam o **TanStack Query** (`src/lib/queryClient.ts`):
+voltar a uma tela já vista mostra o conteúdo em cache na hora e o atualiza em segundo plano (dados frescos por 30 s). O cache
+também é guardado no `sessionStorage` (1 h, só a primeira página de cada lista, some ao fechar a aba) e é **apagado no logout**.
+As chaves incluem o UUID do usuário logado. Detalhes em `docs/ARCHITECTURE.md`.
+
 ## Docker
 
 A imagem só serve os arquivos estáticos (nginx sem root, porta 8080). No ambiente completo ela roda atrás do gateway

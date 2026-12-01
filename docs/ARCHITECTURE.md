@@ -1,7 +1,7 @@
 # Arquitetura — FrontEnd
 
 SPA do Social Flux. React 18 + TypeScript (strict) + Vite 5 · Bootstrap 5.3 (CSS + JS via `data-bs-*`) · Formik + Yup ·
-axios · react-router-dom 6 · ionicons (web component `<ion-icon>`) · date-fns. Porta **5173** em desenvolvimento.
+axios · TanStack Query 5 (cache de dados no cliente) · react-router-dom 6 · ionicons (web component `<ion-icon>`) · date-fns. Porta **5173** em desenvolvimento.
 
 Componentes reutilizáveis: [`COMPONENTS.md`](COMPONENTS.md). Como rodar e autenticação: [`../README.md`](../README.md).
 Visão do monorepo: [`../../docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
@@ -15,6 +15,14 @@ Visão do monorepo: [`../../docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
 - Conta (authentication_service) e perfil (profile_service) são buscados separadamente pelo `AuthProvider`.
 - Fluxo de dados: **página → hook → service → `api` (axios)**. Páginas compõem componentes; hooks guardam estado e chamam os services;
   services só fazem a chamada HTTP tipada.
+- **Cache no cliente (stale-while-revalidate):** feed, listas de postagens do perfil, respostas, detalhe da postagem, cadeia de pais
+  e perfis ficam no cache do TanStack Query (`lib/queryClient.ts`). Voltar a uma tela já vista mostra o que está em cache na hora
+  e atualiza em segundo plano (dados "frescos" por 30 s; depois disso a tela mostra o cache e busca de novo); só a primeira visita
+  mostra o esqueleto. Exceção: o **feed** não troca a lista sozinho, e sim avisa com "Ver novas publicações". A busca de usuários
+  também guarda cada termo (mostra o cache e, embaixo, os esqueletos enquanto atualiza). Toda chave leva o UUID do usuário logado (`['postagens', uid, 'feed']`…), então nada de uma conta aparece em
+  outra. O cache também vai para o `sessionStorage` (só a primeira página de cada lista, por 1 h; some ao fechar a aba) e é apagado
+  no logout e quando a sessão expira. Ações do usuário (curtir, comentar, excluir, bloquear, seguir, editar perfil, postar) atualizam
+  ou invalidam o cache em `lib/cacheConteudo.ts`. Notificações e contagens de relações **não** passam pelo cache.
 - Layout responsivo: em telas `lg+` uma sidebar fixa; abaixo disso, cabeçalho no topo e barra de navegação fixa no rodapé.
 
 ## Rotas (`src/App.tsx`)
@@ -78,7 +86,7 @@ FrontEnd/
 
 | Arquivo | O que representa |
 | --- | --- |
-| `src/main.tsx` | Importa Bootstrap (CSS + JS), registra os ícones, carrega os estilos e monta `ThemeProvider > BrowserRouter > ToastProvider > AuthProvider > App` |
+| `src/main.tsx` | Importa Bootstrap (CSS + JS), registra os ícones, carrega os estilos e monta `PersistQueryClientProvider > ThemeProvider > BrowserRouter > ToastProvider > AuthProvider > App` |
 | `src/App.tsx` | Tabela de rotas; ao trocar de rota remove backdrops de modais órfãos |
 
 ### `src/assets/img/`
@@ -103,7 +111,7 @@ Cada contexto tem um arquivo `xxxContext.ts` (tipo + `createContext`) e um `XxxP
 
 | Arquivo | O que representa |
 | --- | --- |
-| `authContext.ts` / `AuthProvider.tsx` | Sessão: `user` (perfil), `account` (UUID, e-mail), `emailVerified`, `carregando`, `login`, `register`, `logout`, `applyAuth`, `updateUser`, `refreshUser`. Restaura a sessão pelos cookies ao abrir, apaga o token antigo do `localStorage` e volta ao login quando a sessão não pode ser renovada |
+| `authContext.ts` / `AuthProvider.tsx` | Sessão: `user` (perfil), `account` (UUID, e-mail), `emailVerified`, `carregando`, `login`, `register`, `logout`, `applyAuth`, `updateUser`, `refreshUser`. Restaura a sessão pelos cookies ao abrir, apaga o token antigo do `localStorage` e volta ao login quando a sessão não pode ser renovada; ao encerrar a sessão apaga o cache de dados (`limparCache`) |
 | `themeContext.ts` / `ThemeProvider.tsx` | Tema claro/escuro via `data-bs-theme` do Bootstrap, persistido no `localStorage` (migra a chave antiga do redux-persist) |
 | `toastContext.ts` / `ToastProvider.tsx` | Fila de toasts (`success`, `error`, `notify` para `{ mensagem, sucesso }`, `apoio` para a mensagem de apoio emocional com o CVV 188, exibida com `ToastApoio` por 30 s, e `notificar` para uma notificação em tempo real, exibida com `ToastNotificacao`) renderizada em `.toast-stack` |
 | `notificationsContext.ts` / `NotificationsProvider.tsx` | Notificações do usuário logado (agrupadas, paginadas), contador de não vistas, aceitar/recusar solicitação direto da notificação e o **tempo real**: carrega a primeira página e liga o stream (`lib/notificacoesTempoReal.ts`); eventos `notificacao`/`removida`/`contagem`/`recarregar` atualizam a lista; toast quando chega algo fora da área de notificações (`abrirArea` marca a área aberta); montado dentro do `ProtectedLayout` |
@@ -115,14 +123,14 @@ Cada contexto tem um arquivo `xxxContext.ts` (tipo + `createContext`) e um `XxxP
 | `useAuth.ts` | `useAuth()` (contexto de auth) e `useCurrentUser()` (usuário garantido em telas protegidas) |
 | `useTheme.ts` / `useToast.ts` / `useNotificacoes.ts` | Acesso aos respectivos contextos (erro se usados fora do provider) |
 | `useConta.ts` | Ações da conta: editar perfil, trocar foto, alterar senha, sair de todos os dispositivos, reenviar verificação, excluir conta |
-| `usePerfil.ts` | Carrega um perfil por username (`naoEncontrado` em 404; `falhou` + `recarregar` em erro ou após 10 s) |
+| `usePerfil.ts` | Carrega um perfil por username, em cache (`['perfil', uid, username]`: reaparece na hora e atualiza em segundo plano); `naoEncontrado` em 404; `falhou` + `recarregar` em erro sem cache ou após 10 s |
 | `useTempoLimite.ts` | Vira `true` quando um carregamento passa de 10 s sem terminar (usado por `usePerfil`, `usePostagemDetalhe`, `usePostagens`, `useRelacoesPendentes`, `usePesquisaUsuarios` e `NotificationsProvider`) |
-| `usePesquisaUsuarios.ts` | Busca de usuários com debounce |
-| `usePostagens.ts` | Listas paginadas por cursor (`carregarMais`, `temMais`, `carregandoMais`; `falhou` + `recarregar` quando a 1ª página erra ou passa de 10 s): `useFeed` (minhas postagens e de quem sigo), `usePostagensUsuario` (abas posts/interações/mídia; autor pelo UUID da conta) e `useRespostas` | Recebem postagens criadas no modal via `useAoCriarPostagem`.
-| `usePostagemDetalhe.ts` | Postagem da página de detalhe e a cadeia de pais (`/ancestrais`); `naoEncontrada` em 404; `falhou` + `recarregar` em erro ou após 10 s; versão das respostas para recarregar |
+| `usePesquisaUsuarios.ts` | Busca de usuários com debounce; basta 1 caractere. Cada termo fica em cache (`['pesquisa', uid, termo]`): um termo já pesquisado mostra os resultados na hora (sem debounce) e atualiza em segundo plano, com `carregando` valendo para os esqueletos embaixo da lista |
+| `usePostagens.ts` | Listas paginadas por cursor, em cache (`useInfiniteQuery`, chave `['postagens', uid, ...]`; `carregando` só sem nada em cache, `atualizando` durante a busca em segundo plano; `carregarMais`, `temMais`, `carregandoMais`; `falhou` + `recarregar` quando a 1ª página erra (sem cache) ou passa de 10 s; no feed, a lista **não muda sozinha**: uma consulta leve `['novidades', uid, 'feed']` confere a 1ª página ao abrir, ao focar a aba e a cada minuto, e `temNovas`/`verNovas` alimentam o botão "Ver novas publicações"): `useFeed` (minhas postagens e de quem sigo), `usePostagensUsuario` (abas posts/interações/mídia; autor pelo UUID da conta) e `useRespostas` | Recebem postagens criadas no modal via `useAoCriarPostagem`.
+| `usePostagemDetalhe.ts` | Postagem da página de detalhe e a cadeia de pais (`/ancestrais`), ambas em cache; `naoEncontrada` em 404; `falhou` + `recarregar` em erro sem cache ou após 10 s; `recarregarRespostas` invalida a lista de respostas |
 | `usePostagemActions.ts` | `useCriarPostagem` (postagem ou resposta; devolve a postagem criada; se o servidor recusa por automutilação, `conteudo_automutilacao`, mostra o toast de apoio em vez do de erro) e `useExcluirPostagem` |
-| `usePostagemInteracoes.ts` | Junta curtidas, número de respostas (vindo da postagem, +1 local ao comentar) e o envio de comentário de um card |
-| `useCurtidas.ts` | `curtido`/`curtidas` iniciais vindos da postagem; curtir/descurtir (`PUT`/`DELETE …/curtida`) usam o estado devolvido (a notificação ao autor nasce no servidor, pelo evento `post.liked.v1`) |
+| `usePostagemInteracoes.ts` | Junta curtidas, número de respostas (vindo da postagem; comentar soma 1 no cache) e o envio de comentário de um card |
+| `useCurtidas.ts` | `curtido`/`curtidas` vêm da própria postagem (que vive no cache); curtir/descurtir (`PUT`/`DELETE …/curtida`) gravam o estado devolvido no cache, valendo para todas as telas (a notificação ao autor nasce no servidor, pelo evento `post.liked.v1`) |
 | `useRelacao.ts` | Relação entre o logado e o dono do perfil: `estado` (`NENHUM`/`SOLICITADO`/`SEGUINDO`), contadores (com `carregandoContagens` até a primeira resposta) e as ações seguir, deixar de seguir/cancelar e remover seguidor |
 | `useBloqueio.ts` | `bloquear` e `desbloquear` um usuário (devolvem se deu certo, com toast de sucesso ou de erro, ex.: limite de bloqueios); ao bloquear avisa as listas de postagens abertas por `emitirUsuarioBloqueado` |
 | `useListaRelacoes.ts` | Lista paginada por cursor (seguidores/seguidos) com busca no servidor: a 1ª página só é buscada quando `ativo` vira `true`; `busca`/`setBusca` recomeçam a lista após 1 s sem digitar (`buscando` vale até a resposta); `carregarMais`, `remover` e `erro` (ex.: conta privada) |
@@ -135,6 +143,8 @@ Cada contexto tem um arquivo `xxxContext.ts` (tipo + `createContext`) e um `XxxP
 | Arquivo | O que representa |
 | --- | --- |
 | `api.ts` | Instância única do axios (`withCredentials`) com interceptors de renovação de sessão e repetição após `401`; `setUnauthorizedHandler`; `aoSucessoDaApi` (avisa quando uma chamada do usuário dá certo: religa o tempo real parado por 401) |
+| `queryClient.ts` | `queryClient` do TanStack Query (dados frescos por 30 s, guardados por 1 h, 4xx não repete), `opcoesPersistencia` (cache no `sessionStorage`: só consultas com `meta.persistir`, só a 1ª página das listas, por 1 h) e `limparCache` (memória + storage, chamado ao encerrar a sessão) |
+| `cacheConteudo.ts` | Operações sobre o cache de conteúdo (listas, detalhe, ancestrais, perfis, novidades do feed e buscas): `achatar`/`aplicarNaLista` (lista infinita ↔ `setState`), `atualizarPostagemNoCache` (curtida, nº de respostas), `removerPostagemDoCache`, `removerConteudoDoAutor` (bloqueio) e `marcarConteudoComoDesatualizado` (seguir, privacidade, postar) |
 | `notificacoesStream.ts` | Um stream SSE (`EventSource`) com reconexão própria: `encerrado` reconecta já; queda → sonda sem renovar a sessão (200: espera crescente e reconecta com `?desde=`; 401: PARA até o usuário agir). Valida cada evento (sem `any`) |
 | `notificacoesTempoReal.ts` | Aba líder (D10): Web Locks elege a aba que abre o stream e o BroadcastChannel repassa eventos e atividade às outras; se a líder fecha, outra assume. Sem essas APIs, um stream por aba |
 | `notificacoesTexto.ts` | Frases agrupadas ("Ana, Bia e mais 3 curtiram sua publicação") e destino de cada notificação |
