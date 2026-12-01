@@ -13,8 +13,9 @@ function FooterBar({ user }: { user: Usuario }) {
     const { naoVistas, zerarContador } = useNotificacoes()
     const { total: solicitacoesPendentes } = useRelacoesPendentes(user)
     const pendencias = naoVistas + solicitacoesPendentes
-    // Na própria página de criar postagem o botão flutuante seria redundante (e cobriria o formulário).
-    const mostrarBotaoPostar = useLocation().pathname !== '/criarPost'
+    // Na página de criar postagem o botão flutuante seria redundante (e cobriria o formulário); na de editar perfil o lugar
+    // dele é do botão redondo de salvar.
+    const mostrarBotaoPostar = !['/criarPost', '/editar'].includes(useLocation().pathname)
 
     return (
         <>

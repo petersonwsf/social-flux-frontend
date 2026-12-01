@@ -401,6 +401,135 @@
     width: clamp(100px, 25vw, 200px);
 }
 
+/* Foto da edição de perfil: clicável, com o selo de câmera no canto inferior direito. */
+.foto-edicao-botao {
+    position: relative;
+    display: inline-block;
+    padding: 0;
+    line-height: 0;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+}
+
+.foto-edicao-selo {
+    position: absolute;
+    right: 4%;
+    bottom: 4%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: #fff;
+    background: var(--sf-primary);
+    border: 3px solid var(--sf-bg);
+    border-radius: 50%;
+}
+
+.foto-edicao-selo ion-icon {
+    margin: 0;
+}
+
+.foto-edicao-botao:hover .foto-edicao-selo {
+    background: var(--sf-primary-hover);
+}
+
+/* Área de soltar a foto (modal de alteração): quadrada, borda pontilhada e ícone no meio. */
+.dropzone-foto {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: min(100%, 280px);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    padding: 1rem;
+    overflow: hidden;
+    color: var(--sf-muted);
+    text-align: center;
+    cursor: pointer;
+    background: var(--sf-surface);
+    border: 2px dashed var(--sf-border);
+    border-radius: var(--sf-radius);
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.dropzone-foto:hover,
+.dropzone-foto.arrastando,
+.dropzone-foto:focus-within {
+    color: var(--sf-primary-text);
+    background: var(--sf-primary-soft);
+    border-color: var(--sf-primary);
+}
+
+.dropzone-foto ion-icon {
+    margin: 0;
+    font-size: 3.25rem;
+}
+
+.dropzone-foto__texto {
+    font-size: 0.9rem;
+}
+
+.dropzone-foto input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: inherit;
+    opacity: 0;
+}
+
+.dropzone-foto__preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Prévia da foto (modal de alteração): círculo com o recorte central, igual ao avatar final. */
+.foto-previa {
+    position: relative;
+    width: min(70%, 200px);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 1px solid var(--sf-border);
+    border-radius: 50%;
+}
+
+.foto-previa__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dropzone-foto__carregando,
+.foto-previa__carregando {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+/* "Editar perfil" menor no mobile. */
+@media (max-width: 991.98px) {
+    .btn-editar-perfil {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.85rem;
+    }
+}
+
 /* ---------- Busca e relações ---------- */
 .foto-search {
     width: 40px;

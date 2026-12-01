@@ -159,7 +159,7 @@ Cada contexto tem um arquivo `xxxContext.ts` (tipo + `createContext`) e um `XxxP
 | `Home/Home.tsx` | Feed paginado das pessoas seguidas ("Carregar mais") |
 | `Perfil/Perfil.tsx` | Perfil: informações, seguir, seguidores/seguidos (modais paginados, carregados ao abrir; o dono pode remover seguidores), abas de postagens; conteúdo protegido em conta privada não seguida |
 | `Perfil/PerfilPostagens.tsx` | Lista paginada das postagens do perfil conforme a aba (posts, interações, mídia) |
-| `EditarPerfil/EditarPerfil.tsx` | Edição de dados do perfil e troca da foto |
+| `EditarPerfil/EditarPerfil.tsx` | Edição de dados do perfil; a foto (com selo de câmera) abre o modal de troca |
 | `CriarPostagem/CriarPostagem.tsx` | Nova postagem (texto e/ou imagem ou GIF) |
 | `PostPage/PostPage.tsx` | Postagem completa (`/postagem/:id`, id UUID), cadeia de pais (`/ancestrais`) acima e respostas paginadas |
 | `SearchUser/SearchUser.tsx` | Busca de usuários (no desktop a busca fica na sidebar) |
