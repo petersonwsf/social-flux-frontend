@@ -1,4 +1,4 @@
-# Componentes — FrontEnd
+# Componentes — Frontend
 
 Componentes reutilizáveis em `src/components/`, agrupados por área. Antes de criar um componente novo, procure aqui um que
 já resolva (ou que possa ganhar uma prop). Ao criar/alterar um componente, atualize este arquivo no mesmo commit.

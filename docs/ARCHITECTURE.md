@@ -1,4 +1,4 @@
-# Arquitetura — FrontEnd
+# Arquitetura — Frontend
 
 SPA do Social Flux. React 18 + TypeScript (strict) + Vite 5 · Bootstrap 5.3 (CSS + JS via `data-bs-*`) · Formik + Yup ·
 axios · TanStack Query 5 (cache de dados no cliente) · react-router-dom 6 · ionicons (web component `<ion-icon>`) · date-fns. Porta **5173** em desenvolvimento.
@@ -48,7 +48,7 @@ As rotas autenticadas ficam dentro de `ProtectedLayout`, que redireciona para `/
 ## Árvore de diretórios
 
 ```
-FrontEnd/
+frontend/
 ├── Dockerfile                    build Node 22 (npm ci + vite build, VITE_* como build args) → nginx sem root na porta 8080
 ├── .dockerignore / .gitignore    exclui node_modules, dist, logs, arquivos locais
 ├── nginx.conf                    serve o build: cache longo em /assets, fallback de SPA para index.html

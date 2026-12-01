@@ -11,7 +11,7 @@ gateway (Caddy) do `docker compose` da raiz do repositório. Isso é necessário
 # na raiz do repositório: sobe a infra (postgres, rabbitmq, rustfs, mailpit) e o gateway
 cp .env.example .env && docker compose up -d --build
 
-# no FrontEnd/
+# no frontend/
 npm ci
 npm run dev          # http://localhost:5173  (proxy -> http://localhost:8080)
 ```
@@ -52,7 +52,7 @@ A imagem só serve os arquivos estáticos (nginx sem root, porta 8080). No ambie
 (`docker compose` da raiz); em produção, o Caddy do servidor aponta `/` para ela e `/auth`, `/api` para os serviços.
 
 ```bash
-docker build -t social-flux-frontend FrontEnd   # VITE_API_URL vazio (mesma origem)
+docker build -t social-flux-frontend frontend   # VITE_API_URL vazio (mesma origem)
 ```
 
 ## Estrutura
