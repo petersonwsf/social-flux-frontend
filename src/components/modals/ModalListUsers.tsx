@@ -15,8 +15,12 @@ interface ModalListUsersProps {
     temMais?: boolean
     carregando?: boolean
     onCarregarMais?: () => void
-    /** Quando informado, cada item ganha um botão "Remover" (ex.: remover seguidor). */
+    /** Quando informado, cada item ganha um botão ("Remover" por padrão; ex.: remover seguidor). */
     onRemover?: (usuario: UsuarioResumo) => void
+    /** Texto do botão de `onRemover` (ex.: "Desbloquear"). */
+    rotuloRemover?: string
+    /** Os itens não levam ao perfil (ex.: usuários bloqueados, cujo perfil não abre). */
+    semLink?: boolean
     /** Texto do campo de busca. Com `onBuscaChange`, o campo aparece no topo; quem usa o modal faz a busca (com debounce). */
     busca?: string
     onBuscaChange?: (busca: string) => void
@@ -43,6 +47,8 @@ function ModalListUsers({
     carregando = false,
     onCarregarMais,
     onRemover,
+    rotuloRemover = 'Remover',
+    semLink = false,
     busca = '',
     onBuscaChange,
     buscando = false,
@@ -76,30 +82,41 @@ function ModalListUsers({
         return (
             <>
                 <div className="d-flex flex-column gap-3">
-                    {users.map((user) => (
-                        <div key={user.id} className="d-flex align-items-center justify-content-between">
-                            <Link
-                                to={`/perfil/${user.username}`}
-                                className="d-flex align-items-center nav-link p-0 min-w-0"
-                                onClick={fecharModal}
-                            >
+                    {users.map((user) => {
+                        const conteudo = (
+                            <>
                                 <Avatar user={user} size="40px" className="me-2" alt="" />
                                 <span className="d-flex flex-column min-w-0 lh-sm">
                                     <span className="small fw-semibold text-truncate">{user.username}</span>
                                     <span className="small text-secondary text-truncate">{user.nome}</span>
                                 </span>
-                            </Link>
-                            {onRemover && (
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-danger ms-2"
-                                    onClick={() => onRemover(user)}
-                                >
-                                    Remover
-                                </button>
-                            )}
-                        </div>
-                    ))}
+                            </>
+                        )
+                        return (
+                            <div key={user.id} className="d-flex align-items-center justify-content-between">
+                                {semLink ? (
+                                    <div className="d-flex align-items-center p-0 min-w-0">{conteudo}</div>
+                                ) : (
+                                    <Link
+                                        to={`/perfil/${user.username}`}
+                                        className="d-flex align-items-center nav-link p-0 min-w-0"
+                                        onClick={fecharModal}
+                                    >
+                                        {conteudo}
+                                    </Link>
+                                )}
+                                {onRemover && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-danger ms-2"
+                                        onClick={() => onRemover(user)}
+                                    >
+                                        {rotuloRemover}
+                                    </button>
+                                )}
+                            </div>
+                        )
+                    })}
                 </div>
                 {temMais && (
                     <div className="text-center mt-3">

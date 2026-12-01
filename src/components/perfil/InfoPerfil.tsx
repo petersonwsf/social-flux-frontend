@@ -20,6 +20,7 @@ interface InfoPerfilProps {
 export const MODAL_SEGUIDORES = 'seguidores'
 export const MODAL_SEGUIDOS = 'seguidos'
 export const MODAL_DEIXAR_DE_SEGUIR = 'modalDeixarDeSeguir'
+export const MODAL_BLOQUEAR = 'modalBloquear'
 const MODAL_FOTO_PERFIL = 'modalFotoPerfil'
 
 function InfoPerfil({
@@ -76,9 +77,11 @@ function InfoPerfil({
                 <ActionsProfile
                     ehProprioPerfil={ehProprioPerfil}
                     estado={estado}
+                    username={perfil.username}
                     onSeguir={onSeguir}
                     onCancelarSolicitacao={onCancelarSolicitacao}
                     modalDeixarDeSeguirId={MODAL_DEIXAR_DE_SEGUIR}
+                    modalBloquearId={MODAL_BLOQUEAR}
                 />
             </div>
         </div>

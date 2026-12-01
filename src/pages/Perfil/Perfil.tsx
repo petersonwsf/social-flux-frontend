@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import ButtonBack from '../../components/common/ButtonBack'
 import FalhaCarregamento from '../../components/common/FalhaCarregamento'
 import PerfilNaoEncontrado from '../../components/perfil/PerfilNaoEncontrado'
@@ -10,11 +10,13 @@ import TabMenu from '../../components/common/TabMenu'
 import ModalAction from '../../components/modals/ModalAction'
 import ModalListUsers from '../../components/modals/ModalListUsers'
 import InfoPerfil, {
+    MODAL_BLOQUEAR,
     MODAL_DEIXAR_DE_SEGUIR,
     MODAL_SEGUIDORES,
     MODAL_SEGUIDOS,
 } from '../../components/perfil/InfoPerfil'
 import { useCurrentUser } from '../../hooks/useAuth'
+import { useBloqueio } from '../../hooks/useBloqueio'
 import { usePerfil } from '../../hooks/usePerfil'
 import { useListaRelacoes } from '../../hooks/useListaRelacoes'
 import { useModalAberto } from '../../hooks/useModalAberto'
@@ -33,6 +35,8 @@ const TABS: ReadonlyArray<{ id: FiltroPostagensUsuario; label: string }> = [
 function PerfilView({ perfil }: { perfil: Usuario }) {
     const user = useCurrentUser()
     const { estado, contagens, carregandoContagens, seguir, deixarDeSeguir, removerSeguidor } = useRelacao(user, perfil)
+    const { bloquear } = useBloqueio()
+    const navigate = useNavigate()
     const [aba, setAba] = useState<FiltroPostagensUsuario>('posts')
 
     const ehProprioPerfil = perfil.id === user.id
@@ -48,6 +52,11 @@ function PerfilView({ perfil }: { perfil: Usuario }) {
 
     const aoRemoverSeguidor = async (seguidor: UsuarioResumo) => {
         if (await removerSeguidor(seguidor)) seguidores.remover(seguidor.id)
+    }
+
+    // Depois de bloquear, o perfil deixa de existir para quem bloqueou: volta para o início.
+    const aoBloquear = async () => {
+        if (await bloquear(perfil)) navigate('/')
     }
 
     return (
@@ -82,6 +91,17 @@ function PerfilView({ perfil }: { perfil: Usuario }) {
                 action={() => void deixarDeSeguir()}
                 danger
             />
+            {!ehProprioPerfil && (
+                <ModalAction
+                    id={MODAL_BLOQUEAR}
+                    title={`Bloquear @${perfil.username}?`}
+                    descricao="Nenhum dos dois verá o perfil, as postagens nem as notificações do outro, e os vínculos de seguir entre vocês serão desfeitos. Você pode desbloquear em Configurações."
+                    icone="ban-outline"
+                    titleAction="Bloquear"
+                    action={() => void aoBloquear()}
+                    danger
+                />
+            )}
             <ModalListUsers
                 id={MODAL_SEGUIDORES}
                 title="Seguidores"
