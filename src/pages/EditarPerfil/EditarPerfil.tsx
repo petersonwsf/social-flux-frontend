@@ -13,9 +13,17 @@ function EditarPerfil() {
         <div className="editar-perfil">
             <ButtonBack />
             <div className="d-flex justify-content-center align-items-center flex-column">
-                <Avatar user={user} className="my-2 foto-edicao" />
-                <button type="button" className="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalFotoDePerfil">
-                    Trocar foto de perfil
+                <button
+                    type="button"
+                    className="foto-edicao-botao my-2"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalFotoDePerfil"
+                    aria-label="Alterar foto de perfil"
+                >
+                    <Avatar user={user} className="foto-edicao" />
+                    <span className="foto-edicao-selo" aria-hidden="true">
+                        <ion-icon name="camera-outline"></ion-icon>
+                    </span>
                 </button>
             </div>
             <hr />
@@ -29,7 +37,7 @@ function EditarPerfil() {
                 <div className="modal-dialog modal-dialog-centered">
                     <div className="modal-content">
                         <div className="modal-body">
-                            <p className="lead text-center">Escolher nova foto de perfil</p>
+                            <p className="fw-semibold text-center">Alterar foto de perfil</p>
                             <FormAlterarFotoPerfil onSubmit={atualizarFotoPerfil} />
                         </div>
                     </div>

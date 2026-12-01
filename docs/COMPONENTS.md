@@ -43,9 +43,9 @@ Cada formulário define o próprio esquema Yup e recebe `onSubmit` assíncrono; 
 | `FormCriarPostagem` | `src/components/forms/FormCriarPostagem.tsx` | Nova postagem (página `/criarPost`, usada no mobile): texto com emojis e/ou imagem (PNG, JPEG, WebP) ou GIF, com as regras de `lib/midia.ts` no cliente | `onSubmit(CriarPostagemPayload)` | `CriarPostagem` |
 | `FormComentar` | `src/components/forms/FormComentar.tsx` | Resposta a uma postagem (texto, emojis na posição do cursor e/ou imagem/GIF por modal), com avatar do usuário e validação "texto ou imagem" | `user`, `idPostagem` (UUID; gera id de modal único), `onSubmit(CriarPostagemPayload)` | `Postagem`, `PostSecondary` |
 | `SeletorEmoji` | `src/components/forms/SeletorEmoji.tsx` | Botão com grade de emojis (dropdown do Bootstrap) | `onSelecionar(emoji)` | `FormComentar`, `FormField` (`emoji`) |
-| `FormEditarPerfil` | `src/components/forms/FormEditarPerfil.tsx` | Edição de username, nome e biografia (com emojis); botão salvar com ícone de check e spinner | `user`, `onSubmit(EditarPerfilPayload)` | `EditarPerfil` |
+| `FormEditarPerfil` | `src/components/forms/FormEditarPerfil.tsx` | Edição de username, nome e biografia (com emojis); botão salvar com ícone de check e spinner (no mobile vira um botão redondo flutuante acima da barra de navegação) | `user`, `onSubmit(EditarPerfilPayload)` | `EditarPerfil` |
 | `FormPrivacidade` | `src/components/forms/FormPrivacidade.tsx` | Opção "Conta privada": o interruptor abre um `ModalAction` de confirmação e só salva ao confirmar (sem botão de salvar; spinner ao lado enquanto salva); usa `useConta` | `user` | `Settings` |
-| `FormAlterarFotoPerfil` | `src/components/forms/FormAlterarFotoPerfil.tsx` | Envio de nova foto de perfil | `onSubmit(foto: File)` | `EditarPerfil` |
+| `FormAlterarFotoPerfil` | `src/components/forms/FormAlterarFotoPerfil.tsx` | Troca da foto em dois passos: área quadrada de borda pontilhada (arrastar e soltar ou clicar) e, depois, prévia circular do recorte central com o botão Salvar (loading enquanto processa) | `onSubmit(foto: File)` | `EditarPerfil` |
 
 ## `modals/` — modais do Bootstrap
 
