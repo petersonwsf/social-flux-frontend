@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AuthContext, type AuthContextValue } from './authContext'
 import { setUnauthorizedHandler } from '../lib/api'
 import { getErrorMessage } from '../lib/errors'
+import { limparCache } from '../lib/queryClient'
 import { setSessionTiming } from '../lib/session'
 import * as authService from '../services/authService'
 import * as usuarioService from '../services/usuarioService'
@@ -24,6 +25,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, [])
 
     const clearSession = useCallback(() => {
+        // O cache de conteúdo é do usuário que saiu: apaga memória e storage para não aparecer para a próxima conta.
+        limparCache()
         setSessionTiming(null)
         setAccount(null)
         updateUser(null)

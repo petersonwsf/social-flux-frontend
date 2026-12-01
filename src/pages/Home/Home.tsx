@@ -1,10 +1,12 @@
+import BotaoNovasPublicacoes from '../../components/postagens/BotaoNovasPublicacoes'
 import ListarPostagens from '../../components/postagens/ListarPostagens'
 import NoContent from '../../components/common/NoContent'
 import SkeletonPostagens from '../../components/postagens/SkeletonPostagens'
 import { useFeed } from '../../hooks/usePostagens'
 
 function Home() {
-    const { postagens, setPostagens, carregando, falhou, recarregar, temMais, carregandoMais, carregarMais } = useFeed()
+    const { postagens, setPostagens, carregando, falhou, recarregar, temMais, carregandoMais, carregarMais, temNovas, verNovas } =
+        useFeed()
 
     if (carregando || falhou) {
         return (
@@ -16,6 +18,7 @@ function Home() {
 
     return (
         <div className="home">
+            {temNovas && <BotaoNovasPublicacoes onClick={verNovas} />}
             {postagens.length > 0 ? (
                 <ListarPostagens
                     postagens={postagens}

@@ -1,6 +1,7 @@
 import { addIcons } from 'ionicons'
 import { defineCustomElement } from 'ionicons/components/ion-icon'
 import {
+    arrowUpOutline,
     banOutline,
     cameraOutline,
     checkmarkOutline,
@@ -40,6 +41,7 @@ import {
  */
 export function registerIcons(): void {
     addIcons({
+        'arrow-up-outline': arrowUpOutline,
         'ban-outline': banOutline,
         'camera-outline': cameraOutline,
         'checkmark-outline': checkmarkOutline,

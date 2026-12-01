@@ -11,7 +11,7 @@ gateway (Caddy) do `docker compose` da raiz do repositório. Isso é necessário
 # na raiz do repositório: sobe a infra (postgres, rabbitmq, rustfs, mailpit) e o gateway
 cp .env.example .env && docker compose up -d --build
 
-# no FrontEnd/
+# no frontend/
 npm ci
 npm run dev          # http://localhost:5173  (proxy -> http://localhost:8080)
 ```
@@ -39,13 +39,20 @@ Feita pelo `authentication_service` (ver `../authentication_service/README.md`):
 - Telas: login/cadastro, esqueci a senha, redefinir senha, confirmar e-mail; em Configurações: alterar senha,
   sair de todos os dispositivos, reenviar confirmação e excluir conta.
 
+## Cache no cliente
+
+Feed, postagens de perfil, respostas, detalhe da postagem e perfis usam o **TanStack Query** (`src/lib/queryClient.ts`):
+voltar a uma tela já vista mostra o conteúdo em cache na hora e o atualiza em segundo plano (dados frescos por 30 s). O cache
+também é guardado no `sessionStorage` (1 h, só a primeira página de cada lista, some ao fechar a aba) e é **apagado no logout**.
+As chaves incluem o UUID do usuário logado. Detalhes em `docs/ARCHITECTURE.md`.
+
 ## Docker
 
 A imagem só serve os arquivos estáticos (nginx sem root, porta 8080). No ambiente completo ela roda atrás do gateway
 (`docker compose` da raiz); em produção, o Caddy do servidor aponta `/` para ela e `/auth`, `/api` para os serviços.
 
 ```bash
-docker build -t social-flux-frontend FrontEnd   # VITE_API_URL vazio (mesma origem)
+docker build -t social-flux-frontend frontend   # VITE_API_URL vazio (mesma origem)
 ```
 
 ## Estrutura

@@ -14,9 +14,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function PostPageView({ id }: { id: string }) {
     const navigate = useNavigate()
-    const { postagem, ancestrais, setAncestrais, naoEncontrada, falhou, recarregar, versaoRespostas, recarregarRespostas } =
+    const { postagem, ancestrais, setAncestrais, naoEncontrada, falhou, recarregar, recarregarRespostas } =
         usePostagemDetalhe(id)
-    const respostas = useRespostas(id, versaoRespostas)
+    const respostas = useRespostas(id)
 
     const aoExcluir = useCallback(() => navigate(-1), [navigate])
     const excluir = useExcluirPostagem(aoExcluir)

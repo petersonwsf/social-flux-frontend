@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as authService from '../services/authService'
 import * as usuarioService from '../services/usuarioService'
+import { marcarConteudoComoDesatualizado } from '../lib/cacheConteudo'
 import { getErrorMessage } from '../lib/errors'
 import { useAuth, useCurrentUser } from './useAuth'
 import { useToast } from './useToast'
@@ -18,6 +19,7 @@ export function useConta() {
         async (values: EditarPerfilPayload) => {
             try {
                 updateUser(await usuarioService.editarPerfil(user.id, values))
+                marcarConteudoComoDesatualizado()
                 navigate(`/perfil/${values.username}`, { replace: true })
             } catch (error) {
                 toast.error(getErrorMessage(error))
@@ -38,6 +40,7 @@ export function useConta() {
                         privado,
                     }),
                 )
+                marcarConteudoComoDesatualizado()
                 toast.success(privado ? 'Sua conta agora é privada.' : 'Sua conta agora é pública.')
             } catch (error) {
                 toast.error(getErrorMessage(error))
@@ -50,6 +53,7 @@ export function useConta() {
         async (foto: File) => {
             try {
                 updateUser(await usuarioService.atualizarFotoPerfil(user.id, foto))
+                marcarConteudoComoDesatualizado()
                 navigate(`/perfil/${user.username}`, { replace: true })
             } catch (error) {
                 toast.error(getErrorMessage(error))

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { removerConteudoDoAutor } from './cacheConteudo'
 
 /**
  * Aviso entre telas de que um usuário foi bloqueado (ex.: pelo menu "⋯" de uma postagem), para que as listas de postagens
@@ -9,6 +10,8 @@ const alvo = new EventTarget()
 
 /** `idUsuario` é o UUID da conta de quem foi bloqueado. */
 export function emitirUsuarioBloqueado(idUsuario: string): void {
+    // Também some do cache (inclusive do que não está aberto agora e do que foi salvo no storage).
+    removerConteudoDoAutor(idUsuario)
     alvo.dispatchEvent(new CustomEvent<string>(EVENTO, { detail: idUsuario }))
 }
 

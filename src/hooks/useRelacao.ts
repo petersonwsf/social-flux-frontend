@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as relacaoService from '../services/relacaoService'
+import { marcarConteudoComoDesatualizado } from '../lib/cacheConteudo'
 import { getErrorMessage } from '../lib/errors'
 import { useToast } from './useToast'
 import type { ContagensRelacao, EstadoRelacao, Usuario, UsuarioResumo } from '../types/api'
@@ -52,6 +53,7 @@ export function useRelacao(user: Usuario, perfil: Usuario) {
         try {
             const novoEstado = await relacaoService.seguir(perfil.id)
             setEstado(novoEstado)
+            marcarConteudoComoDesatualizado()
             if (novoEstado === 'SEGUINDO') {
                 ajustarSeguidores(1)
             }
@@ -64,6 +66,7 @@ export function useRelacao(user: Usuario, perfil: Usuario) {
     const deixarDeSeguir = useCallback(async () => {
         try {
             await relacaoService.deixarDeSeguir(perfil.id)
+            marcarConteudoComoDesatualizado()
             if (estado === 'SEGUINDO') ajustarSeguidores(-1)
             setEstado('NENHUM')
         } catch (error) {

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { atualizarPostagemNoCache } from '../lib/cacheConteudo'
 import { useCurtidas } from './useCurtidas'
 import { useCriarPostagem } from './usePostagemActions'
 import type { CriarPostagemPayload, Postagem } from '../types/api'
@@ -9,14 +10,13 @@ import type { CriarPostagemPayload, Postagem } from '../types/api'
  */
 export function usePostagemInteracoes(postagem: Postagem, onResposta?: () => void) {
     const curtidas = useCurtidas(postagem)
-    const [totalRespostas, setTotalRespostas] = useState(postagem.respostas)
     const [comentando, setComentando] = useState(false)
 
     const handleCriada = useCallback(() => {
-        setTotalRespostas((atual) => atual + 1)
+        atualizarPostagemNoCache(postagem.id, (atual) => ({ ...atual, respostas: atual.respostas + 1 }))
         setComentando(false)
         onResposta?.()
-    }, [onResposta])
+    }, [postagem.id, onResposta])
 
     const { criarPostagem } = useCriarPostagem(handleCriada)
 
@@ -29,7 +29,7 @@ export function usePostagemInteracoes(postagem: Postagem, onResposta?: () => voi
 
     return {
         curtidas,
-        respostas: { total: totalRespostas },
+        respostas: { total: postagem.respostas },
         comentando,
         alternarComentario: () => setComentando((atual) => !atual),
         comentar,

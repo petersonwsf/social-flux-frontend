@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import * as postagemService from '../services/postagemService'
+import { removerPostagemDoCache } from '../lib/cacheConteudo'
 import { getErrorCode, getErrorMessage } from '../lib/errors'
 import { useToast } from './useToast'
 import type { CriarPostagemPayload, Postagem } from '../types/api'
@@ -46,6 +47,7 @@ export function useExcluirPostagem(onExcluida: (id: string) => void) {
             try {
                 await postagemService.remover(id)
                 toast.success('Postagem excluída')
+                removerPostagemDoCache(id)
                 onExcluida(id)
             } catch (error) {
                 toast.error(getErrorMessage(error))

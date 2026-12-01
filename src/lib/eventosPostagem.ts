@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { marcarConteudoComoDesatualizado } from './cacheConteudo'
 import type { Postagem } from '../types/api'
 
 /**
@@ -9,6 +10,8 @@ const EVENTO = 'socialflux:postagem-criada'
 const alvo = new EventTarget()
 
 export function emitirPostagemCriada(postagem: Postagem): void {
+    // As telas em cache que não estão abertas agora atualizam quando abrirem.
+    marcarConteudoComoDesatualizado()
     alvo.dispatchEvent(new CustomEvent<Postagem>(EVENTO, { detail: postagem }))
 }
 
